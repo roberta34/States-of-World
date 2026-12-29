@@ -176,6 +176,12 @@ def extract_timezones(text: str) -> list[str]:
 
     return timezones
 
+def extract_political_system(text: str) -> str | None:
+    """Extract and normalize the political system."""
+    text = re.sub(r"\s+", " ", text).strip()
+
+    return text or None
+
 
 def parse_country(html: str) -> dict:
     """Extract country information from an HTML page."""
@@ -194,7 +200,7 @@ def parse_country(html: str) -> dict:
     density = None
     languages = None
     timezones = []
-
+    political_system = None
     section = None
     population_candidates = []
 
@@ -224,6 +230,9 @@ def parse_country(html: str) -> dict:
         # Capital
         if label.startswith("capital"):
             capital = extract_capital(value)
+
+        elif label in ("government", "political system", "form of government"):
+            political_system = extract_political_system(text)
 
         # Official languages
         elif label.startswith("official") and "language" in label:
@@ -286,4 +295,5 @@ def parse_country(html: str) -> dict:
         "density": density,
         "language": languages,
         "timezone": timezones or None,
+        "political_system": political_system,
     }
