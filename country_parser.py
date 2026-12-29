@@ -6,6 +6,9 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup, Tag
 
 
+NUMBER_PATTERN = r"(?:\d{1,3}(?:[,\s]\d{3})+|\d+)(?:\.\d+)?"
+
+
 def clean_capital(text: str) -> str:
     """Remove geographical coordinates and unnecessary whitespace."""
     pattern = (
@@ -54,6 +57,67 @@ def extract_capital(value: Tag) -> list[str] | None:
     return capitals or None
 
 
+def clean_cell_text(cell: Tag) -> str:
+    """Extract text without Wikipedia references."""
+    for element in cell.select(".reference, .mw-ref"):
+        element.decompose()
+
+    return cell.get_text(" ", strip=True)
+
+
+def parse_number(text: str) -> float:
+    """Convert a formatted numerical string into a float."""
+    text = re.sub(r"[,\s]", "", text)
+
+    return float(text)
+
+
+def extract_population(text: str) -> int | None:
+    """Extract population as an integer."""
+    match = re.match(
+        rf"^\s*({NUMBER_PATTERN})(?![\d.,])",
+        text
+    )
+
+    if match is None:
+        return None
+
+    number = re.sub(r"[,\s]", "", match.group(1))
+
+    if not number.isdigit():
+        return None
+
+    return int(number)
+
+
+def extract_area(text: str) -> float | None:
+    """Extract total area in square kilometers."""
+    match = re.search(
+        rf"(?<![\d.,])({NUMBER_PATTERN})\s*km\s*[²2]",
+        text
+    )
+
+    if match:
+        return parse_number(match.group(1))
+
+    return None
+
+
+def extract_density(text: str) -> float | None:
+    """Extract population density per square kilometer."""
+    match = re.search(
+        rf"(?<![\d.,])({NUMBER_PATTERN})"
+        r"\s*(?:(?:people|inhabitants)\s*)?"
+        r"(?:/|per\s+)\s*km\s*[²2]",
+        text
+    )
+
+    if match:
+        return parse_number(match.group(1))
+
+    return None
+
+
 def parse_country(html: str) -> dict:
     """Extract country information from an HTML page."""
     soup = BeautifulSoup(html, "html.parser")
@@ -66,21 +130,82 @@ def parse_country(html: str) -> dict:
 
     name = heading.get_text(strip=True)
     capital = None
+    population = None
+    area = None
+    density = None
+
+    section = None
+    population_candidates = []
 
     for row in infobox.find_all("tr"):
         header = row.find("th", recursive=False)
         value = row.find("td", recursive=False)
 
-        if header is None or value is None:
+        if header is None:
             continue
 
-        label = header.get_text(" ", strip=True).lower()
+        label = clean_cell_text(header).lower()
+        label = label.replace("•", "").strip()
 
+        # Identify section headers.
+        if label == "area":
+            section = "area"
+        elif label == "population":
+            section = "population"
+        elif value is None:
+            section = None
+
+        if value is None:
+            continue
+
+        text = clean_cell_text(value)
+
+        # Capital
         if label.startswith("capital"):
             capital = extract_capital(value)
-            break
+
+        # Area
+        elif label in ("area", "total area") or (
+            section == "area" and label == "total"
+        ):
+            area = extract_area(text)
+
+        # Population density
+        elif label in ("density", "population density"):
+            density = extract_density(text)
+
+        # Population
+        elif label == "population" or (
+            section == "population"
+            and ("estimate" in label or "census" in label)
+        ):
+            number = extract_population(text)
+
+            if number is not None:
+                priority = 0
+
+                if "estimate" in label:
+                    priority = 2
+                elif "census" in label:
+                    priority = 1
+
+                year_match = re.search(r"\b\d{4}\b", label)
+                year = int(year_match.group()) if year_match else 0
+
+                population_candidates.append(
+                    (priority, year, number)
+                )
+
+    if population_candidates:
+        population = max(
+            population_candidates,
+            key=lambda item: (item[0], item[1])
+        )[2]
 
     return {
         "name": name,
         "capital": capital,
+        "population": population,
+        "area": area,
+        "density": density,
     }
