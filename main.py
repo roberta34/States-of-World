@@ -1,23 +1,23 @@
 """Entry point for the States of the World project."""
 
-from bs4 import BeautifulSoup
+import json
+
 from requests.exceptions import RequestException
 
 from crawler import fetch_country_page
+from country_parser import parse_country
 
 
 def main() -> None:
-    """Test Wikipedia country page retrieval."""
+    """Download and parse country information."""
     try:
         html = fetch_country_page("Romania")
-        soup = BeautifulSoup(html, "html.parser")
+        country = parse_country(html)
 
-        print("Page downloaded successfully!")
-        print("Page title:", soup.title.get_text(strip=True))
-        print("HTML size:", len(html.encode("utf-8")), "bytes")
+        print(json.dumps(country, indent=4, ensure_ascii=False))
 
-    except RequestException as error:
-        print(f"Download failed: {error}")
+    except (RequestException, ValueError) as error:
+        print(f"Error: {error}")
 
 
 if __name__ == "__main__":
