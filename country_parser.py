@@ -118,6 +118,65 @@ def extract_density(text: str) -> float | None:
     return None
 
 
+def extract_languages(value: Tag) -> list[str] | None:
+    """Extract official languages from an infobox cell."""
+    languages = []
+
+    for link in value.find_all("a", href=True):
+        href = urlsplit(link["href"])
+
+        if href.netloc and href.netloc != "en.wikipedia.org":
+            continue
+
+        if not href.path.startswith(("/wiki/", "./")):
+            continue
+
+        language = link.get_text(" ", strip=True)
+
+        if language and language not in languages:
+            languages.append(language)
+
+    if not languages:
+        text = clean_cell_text(value)
+
+        languages = [
+            language.strip()
+            for language in re.split(r"[,;]", text)
+            if language.strip()
+        ]
+
+    return languages or None
+
+
+def extract_timezones(text: str) -> list[str]:
+    """Extract and normalize UTC offsets."""
+    text = text.replace("−", "-")
+    timezones = []
+
+    pattern = r"UTC(?:\s*([+-])\s*(\d{1,2})(?::(\d{2}))?)?"
+
+    for match in re.finditer(pattern, text):
+        sign = match.group(1) or "+"
+        hours = int(match.group(2) or 0)
+        minutes = int(match.group(3) or 0)
+
+        if hours > 14 or minutes > 59:
+            continue
+
+        if hours == 14 and minutes != 0:
+            continue
+
+        if hours == 0 and minutes == 0:
+            sign = "+"
+
+        timezone = f"UTC{sign}{hours:02d}:{minutes:02d}"
+
+        if timezone not in timezones:
+            timezones.append(timezone)
+
+    return timezones
+
+
 def parse_country(html: str) -> dict:
     """Extract country information from an HTML page."""
     soup = BeautifulSoup(html, "html.parser")
@@ -133,6 +192,8 @@ def parse_country(html: str) -> dict:
     population = None
     area = None
     density = None
+    languages = None
+    timezones = []
 
     section = None
     population_candidates = []
@@ -163,6 +224,21 @@ def parse_country(html: str) -> dict:
         # Capital
         if label.startswith("capital"):
             capital = extract_capital(value)
+
+        # Official languages
+        elif label.startswith("official") and "language" in label:
+            languages = extract_languages(value)
+
+        # Time zones, including daylight saving time
+        elif (
+            label.startswith("time zone")
+            or label.startswith("timezone")
+            or "dst" in label
+            or label.startswith("summer time")
+        ):
+            for timezone in extract_timezones(text):
+                if timezone not in timezones:
+                    timezones.append(timezone)
 
         # Area
         elif label in ("area", "total area") or (
@@ -208,4 +284,6 @@ def parse_country(html: str) -> dict:
         "population": population,
         "area": area,
         "density": density,
+        "language": languages,
+        "timezone": timezones or None,
     }
