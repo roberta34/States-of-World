@@ -1,9 +1,14 @@
 """Extract country information from Wikipedia HTML."""
 
 import re
-from urllib.parse import urlsplit
 from decimal import Decimal
+
 from bs4 import BeautifulSoup, Tag
+
+from timezone_parser import (
+    extract_timezones,
+    has_timezone_range,
+)
 
 
 NUMBER_PATTERN = r"(?:\d{1,3}(?:[,\s]\d{3})+|\d+)(?:\.\d+)?"
@@ -11,6 +16,7 @@ NUMBER_PATTERN = r"(?:\d{1,3}(?:[,\s]\d{3})+|\d+)(?:\.\d+)?"
 
 def clean_capital(text: str) -> str:
     """Remove geographical coordinates and unnecessary whitespace."""
+
     pattern = (
         r"\d+(?:[.,]\d+)?\s*°\s*"
         r"(?:\d+(?:[.,]\d+)?\s*['′]\s*)?"
@@ -76,14 +82,17 @@ def extract_capital(value: Tag) -> list[str] | None:
 
 def clean_cell_text(cell: Tag) -> str:
     """Extract text without Wikipedia references."""
+
     for element in cell.select(".reference, .mw-ref"):
-        element.decompose()
+        if element.parent is not None:
+            element.decompose()
 
     return cell.get_text(" ", strip=True)
 
 
 def parse_number(text: str) -> float:
     """Convert a formatted numerical string into a float."""
+
     text = re.sub(r"[,\s]", "", text)
 
     return float(text)
@@ -124,6 +133,7 @@ def extract_population(text: str) -> int | None:
 
 def extract_area(text: str) -> float | None:
     """Extract total area in square kilometers."""
+
     match = re.search(
         rf"(?<![\d.,])({NUMBER_PATTERN})\s*km\s*[²2]",
         text
@@ -137,6 +147,7 @@ def extract_area(text: str) -> float | None:
 
 def extract_density(text: str) -> float | None:
     """Extract population density per square kilometer."""
+
     match = re.search(
         rf"(?<![\d.,])({NUMBER_PATTERN})"
         r"\s*(?:(?:people|inhabitants)\s*)?"
@@ -200,6 +211,7 @@ def extract_languages(value: Tag) -> list[str] | None:
     languages = []
 
     for text in texts:
+
         # Remove explanations and percentages.
         while re.search(r"\([^()]*\)", text):
             text = re.sub(r"\([^()]*\)", "", text)
@@ -226,36 +238,10 @@ def extract_languages(value: Tag) -> list[str] | None:
 
     return languages or None
 
-def extract_timezones(text: str) -> list[str]:
-    """Extract and normalize UTC offsets."""
-    text = text.replace("−", "-")
-    timezones = []
-
-    pattern = r"UTC(?:\s*([+-])\s*(\d{1,2})(?::(\d{2}))?)?"
-
-    for match in re.finditer(pattern, text):
-        sign = match.group(1) or "+"
-        hours = int(match.group(2) or 0)
-        minutes = int(match.group(3) or 0)
-
-        if hours > 14 or minutes > 59:
-            continue
-
-        if hours == 14 and minutes != 0:
-            continue
-
-        if hours == 0 and minutes == 0:
-            sign = "+"
-
-        timezone = f"UTC{sign}{hours:02d}:{minutes:02d}"
-
-        if timezone not in timezones:
-            timezones.append(timezone)
-
-    return timezones
 
 def extract_political_system(text: str) -> str | None:
     """Extract and normalize the political system."""
+
     text = re.sub(r"\s+", " ", text).strip()
 
     return text or None
@@ -263,6 +249,7 @@ def extract_political_system(text: str) -> str | None:
 
 def parse_country(html: str) -> dict:
     """Extract country information from an HTML page."""
+
     soup = BeautifulSoup(html, "html.parser")
 
     heading = soup.find("h1")
@@ -279,6 +266,7 @@ def parse_country(html: str) -> dict:
     languages = None
     national_languages = None
     timezones = []
+    timezone_range_found = False
     political_system = None
     section = None
     population_candidates = []
@@ -306,15 +294,19 @@ def parse_country(html: str) -> dict:
 
         text = clean_cell_text(value)
 
-        # Capital
+        # Capital.
         if label.startswith("capital"):
             capital = extract_capital(value)
 
-        elif label in ("government", "political system", "form of government"):
+        # Political system.
+        elif label in (
+            "government",
+            "political system",
+            "form of government"
+        ):
             political_system = extract_political_system(text)
 
-        # Official languages
-        # Official languages
+        # Official languages.
         elif label.startswith("official") and "language" in label:
             extracted = extract_languages(value)
 
@@ -323,7 +315,7 @@ def parse_country(html: str) -> dict:
                     (languages or []) + extracted
                 ))
 
-        # National languages
+        # National languages.
         elif label.startswith("national") and "language" in label:
             extracted = extract_languages(value)
 
@@ -332,29 +324,32 @@ def parse_country(html: str) -> dict:
                     (national_languages or []) + extracted
                 ))
 
-        # Time zones, including daylight saving time
+        # Time zones, including daylight saving time.
         elif (
             label.startswith("time zone")
             or label.startswith("timezone")
             or "dst" in label
             or label.startswith("summer time")
         ):
-            for timezone in extract_timezones(text):
-                if timezone not in timezones:
-                    timezones.append(timezone)
+            if has_timezone_range(text):
+                timezone_range_found = True
+            else:
+                for timezone in extract_timezones(text):
+                    if timezone not in timezones:
+                        timezones.append(timezone)
 
-        # Area
+        # Area.
         elif label in ("area", "total area") or (
             section == "area" and label == "total"
         ):
             area = extract_area(text)
 
-
+        # Preserve the first valid population density.
         elif label in ("density", "population density"):
             if density is None:
                 density = extract_density(text)
 
-        # Population
+        # Population.
         elif label == "population" or (
             section == "population"
             and ("estimate" in label or "census" in label)
@@ -376,6 +371,7 @@ def parse_country(html: str) -> dict:
                     (priority, year, number)
                 )
 
+    # Select the preferred population estimate.
     if population_candidates:
         population = max(
             population_candidates,
@@ -389,6 +385,10 @@ def parse_country(html: str) -> dict:
         "area": area,
         "density": density,
         "language": languages or national_languages,
-        "timezone": timezones or None,
+        "timezone": (
+            None
+            if timezone_range_found
+            else timezones or None
+        ),
         "political_system": political_system,
     }

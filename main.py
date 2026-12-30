@@ -9,6 +9,7 @@ from requests.exceptions import RequestException
 from crawler import fetch_country_page
 from country_parser import parse_country
 from neighbors_parser import parse_neighbors
+from timezone_parser import parse_timezone_table
 
 
 MANIFEST_PATH = (
@@ -20,6 +21,10 @@ MANIFEST_PATH = (
 BORDERS_PAGE = (
     "List_of_countries_and_territories_by_number_of_land_borders"
 )
+
+TIMEZONE_SOURCES = {
+    "Canada": "Time_in_Canada",
+}
 
 PILOT_ARTICLES = [
     "Romania",
@@ -91,14 +96,33 @@ def main() -> None:
         if args.pilot:
             print(f"\n--- {article} ---")
 
+        # Download and parse the country article.
         try:
             html = fetch_country_page(article)
             country = parse_country(html)
 
-        except (RequestException, ValueError) as error:
+        except (RequestException, OSError, ValueError) as error:
             print(f"Country parsing error: {error}")
             continue
 
+        # Resolve incomplete time zone information.
+        if country["timezone"] is None:
+            timezone_page = TIMEZONE_SOURCES.get(article)
+
+            if timezone_page is not None:
+                try:
+                    timezone_html = fetch_country_page(
+                        timezone_page
+                    )
+
+                    country["timezone"] = parse_timezone_table(
+                        timezone_html
+                    )
+
+                except (RequestException, OSError, ValueError) as error:
+                    print(f"Timezone parsing error: {error}")
+
+        # Extract land-border neighbors.
         try:
             country["neighbors"] = parse_neighbors(
                 borders_html,
@@ -109,12 +133,14 @@ def main() -> None:
             country["neighbors"] = None
             print(f"Neighbors parsing error: {error}")
 
+        # Display country information.
         print(json.dumps(
             country,
             indent=4,
             ensure_ascii=False
         ))
 
+        # Identify missing fields.
         missing_fields = [
             field
             for field, value in country.items()
@@ -126,6 +152,7 @@ def main() -> None:
         else:
             successful += 1
 
+    # Display pilot results.
     if args.pilot:
         print("\n--- PILOT SUMMARY ---")
         print(f"Tested countries: {len(articles)}")
