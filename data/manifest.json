@@ -1,0 +1,1181 @@
+{
+    "source": "https://en.wikipedia.org/wiki/List_of_sovereign_states",
+    "retrieved_at": "2026-12-30T20:04:27.792847+00:00",
+    "total_countries": 195,
+    "status_counts": {
+        "UN member state": 193,
+        "UN General Assembly observer state": 2
+    },
+    "countries": [
+        {
+            "name": "Afghanistan",
+            "article": "Afghanistan",
+            "url": "https://en.wikipedia.org/wiki/Afghanistan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Albania",
+            "article": "Albania",
+            "url": "https://en.wikipedia.org/wiki/Albania",
+            "status": "UN member state"
+        },
+        {
+            "name": "Algeria",
+            "article": "Algeria",
+            "url": "https://en.wikipedia.org/wiki/Algeria",
+            "status": "UN member state"
+        },
+        {
+            "name": "Andorra",
+            "article": "Andorra",
+            "url": "https://en.wikipedia.org/wiki/Andorra",
+            "status": "UN member state"
+        },
+        {
+            "name": "Angola",
+            "article": "Angola",
+            "url": "https://en.wikipedia.org/wiki/Angola",
+            "status": "UN member state"
+        },
+        {
+            "name": "Antigua and Barbuda",
+            "article": "Antigua_and_Barbuda",
+            "url": "https://en.wikipedia.org/wiki/Antigua_and_Barbuda",
+            "status": "UN member state"
+        },
+        {
+            "name": "Argentina",
+            "article": "Argentina",
+            "url": "https://en.wikipedia.org/wiki/Argentina",
+            "status": "UN member state"
+        },
+        {
+            "name": "Armenia",
+            "article": "Armenia",
+            "url": "https://en.wikipedia.org/wiki/Armenia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Australia",
+            "article": "Australia",
+            "url": "https://en.wikipedia.org/wiki/Australia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Austria",
+            "article": "Austria",
+            "url": "https://en.wikipedia.org/wiki/Austria",
+            "status": "UN member state"
+        },
+        {
+            "name": "Azerbaijan",
+            "article": "Azerbaijan",
+            "url": "https://en.wikipedia.org/wiki/Azerbaijan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bahamas, The",
+            "article": "The_Bahamas",
+            "url": "https://en.wikipedia.org/wiki/The_Bahamas",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bahrain",
+            "article": "Bahrain",
+            "url": "https://en.wikipedia.org/wiki/Bahrain",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bangladesh",
+            "article": "Bangladesh",
+            "url": "https://en.wikipedia.org/wiki/Bangladesh",
+            "status": "UN member state"
+        },
+        {
+            "name": "Barbados",
+            "article": "Barbados",
+            "url": "https://en.wikipedia.org/wiki/Barbados",
+            "status": "UN member state"
+        },
+        {
+            "name": "Belarus",
+            "article": "Belarus",
+            "url": "https://en.wikipedia.org/wiki/Belarus",
+            "status": "UN member state"
+        },
+        {
+            "name": "Belgium",
+            "article": "Belgium",
+            "url": "https://en.wikipedia.org/wiki/Belgium",
+            "status": "UN member state"
+        },
+        {
+            "name": "Belize",
+            "article": "Belize",
+            "url": "https://en.wikipedia.org/wiki/Belize",
+            "status": "UN member state"
+        },
+        {
+            "name": "Benin",
+            "article": "Benin",
+            "url": "https://en.wikipedia.org/wiki/Benin",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bhutan",
+            "article": "Bhutan",
+            "url": "https://en.wikipedia.org/wiki/Bhutan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bolivia",
+            "article": "Bolivia",
+            "url": "https://en.wikipedia.org/wiki/Bolivia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bosnia and Herzegovina",
+            "article": "Bosnia_and_Herzegovina",
+            "url": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina",
+            "status": "UN member state"
+        },
+        {
+            "name": "Botswana",
+            "article": "Botswana",
+            "url": "https://en.wikipedia.org/wiki/Botswana",
+            "status": "UN member state"
+        },
+        {
+            "name": "Brazil",
+            "article": "Brazil",
+            "url": "https://en.wikipedia.org/wiki/Brazil",
+            "status": "UN member state"
+        },
+        {
+            "name": "Brunei",
+            "article": "Brunei",
+            "url": "https://en.wikipedia.org/wiki/Brunei",
+            "status": "UN member state"
+        },
+        {
+            "name": "Bulgaria",
+            "article": "Bulgaria",
+            "url": "https://en.wikipedia.org/wiki/Bulgaria",
+            "status": "UN member state"
+        },
+        {
+            "name": "Burkina Faso",
+            "article": "Burkina_Faso",
+            "url": "https://en.wikipedia.org/wiki/Burkina_Faso",
+            "status": "UN member state"
+        },
+        {
+            "name": "Burundi",
+            "article": "Burundi",
+            "url": "https://en.wikipedia.org/wiki/Burundi",
+            "status": "UN member state"
+        },
+        {
+            "name": "Cambodia",
+            "article": "Cambodia",
+            "url": "https://en.wikipedia.org/wiki/Cambodia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Cameroon",
+            "article": "Cameroon",
+            "url": "https://en.wikipedia.org/wiki/Cameroon",
+            "status": "UN member state"
+        },
+        {
+            "name": "Canada",
+            "article": "Canada",
+            "url": "https://en.wikipedia.org/wiki/Canada",
+            "status": "UN member state"
+        },
+        {
+            "name": "Cape Verde",
+            "article": "Cape_Verde",
+            "url": "https://en.wikipedia.org/wiki/Cape_Verde",
+            "status": "UN member state"
+        },
+        {
+            "name": "Central African Republic",
+            "article": "Central_African_Republic",
+            "url": "https://en.wikipedia.org/wiki/Central_African_Republic",
+            "status": "UN member state"
+        },
+        {
+            "name": "Chad",
+            "article": "Chad",
+            "url": "https://en.wikipedia.org/wiki/Chad",
+            "status": "UN member state"
+        },
+        {
+            "name": "Chile",
+            "article": "Chile",
+            "url": "https://en.wikipedia.org/wiki/Chile",
+            "status": "UN member state"
+        },
+        {
+            "name": "China",
+            "article": "China",
+            "url": "https://en.wikipedia.org/wiki/China",
+            "status": "UN member state"
+        },
+        {
+            "name": "Colombia",
+            "article": "Colombia",
+            "url": "https://en.wikipedia.org/wiki/Colombia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Comoros",
+            "article": "Comoros",
+            "url": "https://en.wikipedia.org/wiki/Comoros",
+            "status": "UN member state"
+        },
+        {
+            "name": "Congo, Democratic Republic of the",
+            "article": "Democratic_Republic_of_the_Congo",
+            "url": "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo",
+            "status": "UN member state"
+        },
+        {
+            "name": "Congo, Republic of the",
+            "article": "Republic_of_the_Congo",
+            "url": "https://en.wikipedia.org/wiki/Republic_of_the_Congo",
+            "status": "UN member state"
+        },
+        {
+            "name": "Costa Rica",
+            "article": "Costa_Rica",
+            "url": "https://en.wikipedia.org/wiki/Costa_Rica",
+            "status": "UN member state"
+        },
+        {
+            "name": "Croatia",
+            "article": "Croatia",
+            "url": "https://en.wikipedia.org/wiki/Croatia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Cuba",
+            "article": "Cuba",
+            "url": "https://en.wikipedia.org/wiki/Cuba",
+            "status": "UN member state"
+        },
+        {
+            "name": "Cyprus",
+            "article": "Cyprus",
+            "url": "https://en.wikipedia.org/wiki/Cyprus",
+            "status": "UN member state"
+        },
+        {
+            "name": "Czech Republic",
+            "article": "Czech_Republic",
+            "url": "https://en.wikipedia.org/wiki/Czech_Republic",
+            "status": "UN member state"
+        },
+        {
+            "name": "Denmark",
+            "article": "Denmark",
+            "url": "https://en.wikipedia.org/wiki/Denmark",
+            "status": "UN member state"
+        },
+        {
+            "name": "Djibouti",
+            "article": "Djibouti",
+            "url": "https://en.wikipedia.org/wiki/Djibouti",
+            "status": "UN member state"
+        },
+        {
+            "name": "Dominica",
+            "article": "Dominica",
+            "url": "https://en.wikipedia.org/wiki/Dominica",
+            "status": "UN member state"
+        },
+        {
+            "name": "Dominican Republic",
+            "article": "Dominican_Republic",
+            "url": "https://en.wikipedia.org/wiki/Dominican_Republic",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ecuador",
+            "article": "Ecuador",
+            "url": "https://en.wikipedia.org/wiki/Ecuador",
+            "status": "UN member state"
+        },
+        {
+            "name": "Egypt",
+            "article": "Egypt",
+            "url": "https://en.wikipedia.org/wiki/Egypt",
+            "status": "UN member state"
+        },
+        {
+            "name": "El Salvador",
+            "article": "El_Salvador",
+            "url": "https://en.wikipedia.org/wiki/El_Salvador",
+            "status": "UN member state"
+        },
+        {
+            "name": "Equatorial Guinea",
+            "article": "Equatorial_Guinea",
+            "url": "https://en.wikipedia.org/wiki/Equatorial_Guinea",
+            "status": "UN member state"
+        },
+        {
+            "name": "Eritrea",
+            "article": "Eritrea",
+            "url": "https://en.wikipedia.org/wiki/Eritrea",
+            "status": "UN member state"
+        },
+        {
+            "name": "Estonia",
+            "article": "Estonia",
+            "url": "https://en.wikipedia.org/wiki/Estonia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Eswatini",
+            "article": "Eswatini",
+            "url": "https://en.wikipedia.org/wiki/Eswatini",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ethiopia",
+            "article": "Ethiopia",
+            "url": "https://en.wikipedia.org/wiki/Ethiopia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Fiji",
+            "article": "Fiji",
+            "url": "https://en.wikipedia.org/wiki/Fiji",
+            "status": "UN member state"
+        },
+        {
+            "name": "Finland",
+            "article": "Finland",
+            "url": "https://en.wikipedia.org/wiki/Finland",
+            "status": "UN member state"
+        },
+        {
+            "name": "France",
+            "article": "France",
+            "url": "https://en.wikipedia.org/wiki/France",
+            "status": "UN member state"
+        },
+        {
+            "name": "Gabon",
+            "article": "Gabon",
+            "url": "https://en.wikipedia.org/wiki/Gabon",
+            "status": "UN member state"
+        },
+        {
+            "name": "Gambia, The",
+            "article": "The_Gambia",
+            "url": "https://en.wikipedia.org/wiki/The_Gambia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Georgia",
+            "article": "Georgia_(country)",
+            "url": "https://en.wikipedia.org/wiki/Georgia_(country)",
+            "status": "UN member state"
+        },
+        {
+            "name": "Germany",
+            "article": "Germany",
+            "url": "https://en.wikipedia.org/wiki/Germany",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ghana",
+            "article": "Ghana",
+            "url": "https://en.wikipedia.org/wiki/Ghana",
+            "status": "UN member state"
+        },
+        {
+            "name": "Greece",
+            "article": "Greece",
+            "url": "https://en.wikipedia.org/wiki/Greece",
+            "status": "UN member state"
+        },
+        {
+            "name": "Grenada",
+            "article": "Grenada",
+            "url": "https://en.wikipedia.org/wiki/Grenada",
+            "status": "UN member state"
+        },
+        {
+            "name": "Guatemala",
+            "article": "Guatemala",
+            "url": "https://en.wikipedia.org/wiki/Guatemala",
+            "status": "UN member state"
+        },
+        {
+            "name": "Guinea",
+            "article": "Guinea",
+            "url": "https://en.wikipedia.org/wiki/Guinea",
+            "status": "UN member state"
+        },
+        {
+            "name": "Guinea-Bissau",
+            "article": "Guinea-Bissau",
+            "url": "https://en.wikipedia.org/wiki/Guinea-Bissau",
+            "status": "UN member state"
+        },
+        {
+            "name": "Guyana",
+            "article": "Guyana",
+            "url": "https://en.wikipedia.org/wiki/Guyana",
+            "status": "UN member state"
+        },
+        {
+            "name": "Haiti",
+            "article": "Haiti",
+            "url": "https://en.wikipedia.org/wiki/Haiti",
+            "status": "UN member state"
+        },
+        {
+            "name": "Honduras",
+            "article": "Honduras",
+            "url": "https://en.wikipedia.org/wiki/Honduras",
+            "status": "UN member state"
+        },
+        {
+            "name": "Hungary",
+            "article": "Hungary",
+            "url": "https://en.wikipedia.org/wiki/Hungary",
+            "status": "UN member state"
+        },
+        {
+            "name": "Iceland",
+            "article": "Iceland",
+            "url": "https://en.wikipedia.org/wiki/Iceland",
+            "status": "UN member state"
+        },
+        {
+            "name": "India",
+            "article": "India",
+            "url": "https://en.wikipedia.org/wiki/India",
+            "status": "UN member state"
+        },
+        {
+            "name": "Indonesia",
+            "article": "Indonesia",
+            "url": "https://en.wikipedia.org/wiki/Indonesia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Iran",
+            "article": "Iran",
+            "url": "https://en.wikipedia.org/wiki/Iran",
+            "status": "UN member state"
+        },
+        {
+            "name": "Iraq",
+            "article": "Iraq",
+            "url": "https://en.wikipedia.org/wiki/Iraq",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ireland",
+            "article": "Republic_of_Ireland",
+            "url": "https://en.wikipedia.org/wiki/Republic_of_Ireland",
+            "status": "UN member state"
+        },
+        {
+            "name": "Israel",
+            "article": "Israel",
+            "url": "https://en.wikipedia.org/wiki/Israel",
+            "status": "UN member state"
+        },
+        {
+            "name": "Italy",
+            "article": "Italy",
+            "url": "https://en.wikipedia.org/wiki/Italy",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ivory Coast",
+            "article": "Ivory_Coast",
+            "url": "https://en.wikipedia.org/wiki/Ivory_Coast",
+            "status": "UN member state"
+        },
+        {
+            "name": "Jamaica",
+            "article": "Jamaica",
+            "url": "https://en.wikipedia.org/wiki/Jamaica",
+            "status": "UN member state"
+        },
+        {
+            "name": "Japan",
+            "article": "Japan",
+            "url": "https://en.wikipedia.org/wiki/Japan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Jordan",
+            "article": "Jordan",
+            "url": "https://en.wikipedia.org/wiki/Jordan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Kazakhstan",
+            "article": "Kazakhstan",
+            "url": "https://en.wikipedia.org/wiki/Kazakhstan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Kenya",
+            "article": "Kenya",
+            "url": "https://en.wikipedia.org/wiki/Kenya",
+            "status": "UN member state"
+        },
+        {
+            "name": "Kiribati",
+            "article": "Kiribati",
+            "url": "https://en.wikipedia.org/wiki/Kiribati",
+            "status": "UN member state"
+        },
+        {
+            "name": "Kuwait",
+            "article": "Kuwait",
+            "url": "https://en.wikipedia.org/wiki/Kuwait",
+            "status": "UN member state"
+        },
+        {
+            "name": "Kyrgyzstan",
+            "article": "Kyrgyzstan",
+            "url": "https://en.wikipedia.org/wiki/Kyrgyzstan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Laos",
+            "article": "Laos",
+            "url": "https://en.wikipedia.org/wiki/Laos",
+            "status": "UN member state"
+        },
+        {
+            "name": "Latvia",
+            "article": "Latvia",
+            "url": "https://en.wikipedia.org/wiki/Latvia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Lebanon",
+            "article": "Lebanon",
+            "url": "https://en.wikipedia.org/wiki/Lebanon",
+            "status": "UN member state"
+        },
+        {
+            "name": "Lesotho",
+            "article": "Lesotho",
+            "url": "https://en.wikipedia.org/wiki/Lesotho",
+            "status": "UN member state"
+        },
+        {
+            "name": "Liberia",
+            "article": "Liberia",
+            "url": "https://en.wikipedia.org/wiki/Liberia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Libya",
+            "article": "Libya",
+            "url": "https://en.wikipedia.org/wiki/Libya",
+            "status": "UN member state"
+        },
+        {
+            "name": "Liechtenstein",
+            "article": "Liechtenstein",
+            "url": "https://en.wikipedia.org/wiki/Liechtenstein",
+            "status": "UN member state"
+        },
+        {
+            "name": "Lithuania",
+            "article": "Lithuania",
+            "url": "https://en.wikipedia.org/wiki/Lithuania",
+            "status": "UN member state"
+        },
+        {
+            "name": "Luxembourg",
+            "article": "Luxembourg",
+            "url": "https://en.wikipedia.org/wiki/Luxembourg",
+            "status": "UN member state"
+        },
+        {
+            "name": "Madagascar",
+            "article": "Madagascar",
+            "url": "https://en.wikipedia.org/wiki/Madagascar",
+            "status": "UN member state"
+        },
+        {
+            "name": "Malawi",
+            "article": "Malawi",
+            "url": "https://en.wikipedia.org/wiki/Malawi",
+            "status": "UN member state"
+        },
+        {
+            "name": "Malaysia",
+            "article": "Malaysia",
+            "url": "https://en.wikipedia.org/wiki/Malaysia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Maldives",
+            "article": "Maldives",
+            "url": "https://en.wikipedia.org/wiki/Maldives",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mali",
+            "article": "Mali",
+            "url": "https://en.wikipedia.org/wiki/Mali",
+            "status": "UN member state"
+        },
+        {
+            "name": "Malta",
+            "article": "Malta",
+            "url": "https://en.wikipedia.org/wiki/Malta",
+            "status": "UN member state"
+        },
+        {
+            "name": "Marshall Islands",
+            "article": "Marshall_Islands",
+            "url": "https://en.wikipedia.org/wiki/Marshall_Islands",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mauritania",
+            "article": "Mauritania",
+            "url": "https://en.wikipedia.org/wiki/Mauritania",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mauritius",
+            "article": "Mauritius",
+            "url": "https://en.wikipedia.org/wiki/Mauritius",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mexico",
+            "article": "Mexico",
+            "url": "https://en.wikipedia.org/wiki/Mexico",
+            "status": "UN member state"
+        },
+        {
+            "name": "Micronesia, Federated States of",
+            "article": "Federated_States_of_Micronesia",
+            "url": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Moldova",
+            "article": "Moldova",
+            "url": "https://en.wikipedia.org/wiki/Moldova",
+            "status": "UN member state"
+        },
+        {
+            "name": "Monaco",
+            "article": "Monaco",
+            "url": "https://en.wikipedia.org/wiki/Monaco",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mongolia",
+            "article": "Mongolia",
+            "url": "https://en.wikipedia.org/wiki/Mongolia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Montenegro",
+            "article": "Montenegro",
+            "url": "https://en.wikipedia.org/wiki/Montenegro",
+            "status": "UN member state"
+        },
+        {
+            "name": "Morocco",
+            "article": "Morocco",
+            "url": "https://en.wikipedia.org/wiki/Morocco",
+            "status": "UN member state"
+        },
+        {
+            "name": "Mozambique",
+            "article": "Mozambique",
+            "url": "https://en.wikipedia.org/wiki/Mozambique",
+            "status": "UN member state"
+        },
+        {
+            "name": "Myanmar",
+            "article": "Myanmar",
+            "url": "https://en.wikipedia.org/wiki/Myanmar",
+            "status": "UN member state"
+        },
+        {
+            "name": "Namibia",
+            "article": "Namibia",
+            "url": "https://en.wikipedia.org/wiki/Namibia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Nauru",
+            "article": "Nauru",
+            "url": "https://en.wikipedia.org/wiki/Nauru",
+            "status": "UN member state"
+        },
+        {
+            "name": "Nepal",
+            "article": "Nepal",
+            "url": "https://en.wikipedia.org/wiki/Nepal",
+            "status": "UN member state"
+        },
+        {
+            "name": "Netherlands",
+            "article": "Netherlands",
+            "url": "https://en.wikipedia.org/wiki/Netherlands",
+            "status": "UN member state"
+        },
+        {
+            "name": "New Zealand",
+            "article": "New_Zealand",
+            "url": "https://en.wikipedia.org/wiki/New_Zealand",
+            "status": "UN member state"
+        },
+        {
+            "name": "Nicaragua",
+            "article": "Nicaragua",
+            "url": "https://en.wikipedia.org/wiki/Nicaragua",
+            "status": "UN member state"
+        },
+        {
+            "name": "Niger",
+            "article": "Niger",
+            "url": "https://en.wikipedia.org/wiki/Niger",
+            "status": "UN member state"
+        },
+        {
+            "name": "Nigeria",
+            "article": "Nigeria",
+            "url": "https://en.wikipedia.org/wiki/Nigeria",
+            "status": "UN member state"
+        },
+        {
+            "name": "North Korea",
+            "article": "North_Korea",
+            "url": "https://en.wikipedia.org/wiki/North_Korea",
+            "status": "UN member state"
+        },
+        {
+            "name": "North Macedonia",
+            "article": "North_Macedonia",
+            "url": "https://en.wikipedia.org/wiki/North_Macedonia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Norway",
+            "article": "Norway",
+            "url": "https://en.wikipedia.org/wiki/Norway",
+            "status": "UN member state"
+        },
+        {
+            "name": "Oman",
+            "article": "Oman",
+            "url": "https://en.wikipedia.org/wiki/Oman",
+            "status": "UN member state"
+        },
+        {
+            "name": "Pakistan",
+            "article": "Pakistan",
+            "url": "https://en.wikipedia.org/wiki/Pakistan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Palau",
+            "article": "Palau",
+            "url": "https://en.wikipedia.org/wiki/Palau",
+            "status": "UN member state"
+        },
+        {
+            "name": "Palestine",
+            "article": "State_of_Palestine",
+            "url": "https://en.wikipedia.org/wiki/State_of_Palestine",
+            "status": "UN General Assembly observer state"
+        },
+        {
+            "name": "Panama",
+            "article": "Panama",
+            "url": "https://en.wikipedia.org/wiki/Panama",
+            "status": "UN member state"
+        },
+        {
+            "name": "Papua New Guinea",
+            "article": "Papua_New_Guinea",
+            "url": "https://en.wikipedia.org/wiki/Papua_New_Guinea",
+            "status": "UN member state"
+        },
+        {
+            "name": "Paraguay",
+            "article": "Paraguay",
+            "url": "https://en.wikipedia.org/wiki/Paraguay",
+            "status": "UN member state"
+        },
+        {
+            "name": "Peru",
+            "article": "Peru",
+            "url": "https://en.wikipedia.org/wiki/Peru",
+            "status": "UN member state"
+        },
+        {
+            "name": "Philippines",
+            "article": "Philippines",
+            "url": "https://en.wikipedia.org/wiki/Philippines",
+            "status": "UN member state"
+        },
+        {
+            "name": "Poland",
+            "article": "Poland",
+            "url": "https://en.wikipedia.org/wiki/Poland",
+            "status": "UN member state"
+        },
+        {
+            "name": "Portugal",
+            "article": "Portugal",
+            "url": "https://en.wikipedia.org/wiki/Portugal",
+            "status": "UN member state"
+        },
+        {
+            "name": "Qatar",
+            "article": "Qatar",
+            "url": "https://en.wikipedia.org/wiki/Qatar",
+            "status": "UN member state"
+        },
+        {
+            "name": "Romania",
+            "article": "Romania",
+            "url": "https://en.wikipedia.org/wiki/Romania",
+            "status": "UN member state"
+        },
+        {
+            "name": "Russia",
+            "article": "Russia",
+            "url": "https://en.wikipedia.org/wiki/Russia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Rwanda",
+            "article": "Rwanda",
+            "url": "https://en.wikipedia.org/wiki/Rwanda",
+            "status": "UN member state"
+        },
+        {
+            "name": "Saint Kitts and Nevis",
+            "article": "Saint_Kitts_and_Nevis",
+            "url": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis",
+            "status": "UN member state"
+        },
+        {
+            "name": "Saint Lucia",
+            "article": "Saint_Lucia",
+            "url": "https://en.wikipedia.org/wiki/Saint_Lucia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Saint Vincent and the Grenadines",
+            "article": "Saint_Vincent_and_the_Grenadines",
+            "url": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines",
+            "status": "UN member state"
+        },
+        {
+            "name": "Samoa",
+            "article": "Samoa",
+            "url": "https://en.wikipedia.org/wiki/Samoa",
+            "status": "UN member state"
+        },
+        {
+            "name": "San Marino",
+            "article": "San_Marino",
+            "url": "https://en.wikipedia.org/wiki/San_Marino",
+            "status": "UN member state"
+        },
+        {
+            "name": "Saudi Arabia",
+            "article": "Saudi_Arabia",
+            "url": "https://en.wikipedia.org/wiki/Saudi_Arabia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Senegal",
+            "article": "Senegal",
+            "url": "https://en.wikipedia.org/wiki/Senegal",
+            "status": "UN member state"
+        },
+        {
+            "name": "Serbia",
+            "article": "Serbia",
+            "url": "https://en.wikipedia.org/wiki/Serbia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Seychelles",
+            "article": "Seychelles",
+            "url": "https://en.wikipedia.org/wiki/Seychelles",
+            "status": "UN member state"
+        },
+        {
+            "name": "Sierra Leone",
+            "article": "Sierra_Leone",
+            "url": "https://en.wikipedia.org/wiki/Sierra_Leone",
+            "status": "UN member state"
+        },
+        {
+            "name": "Singapore",
+            "article": "Singapore",
+            "url": "https://en.wikipedia.org/wiki/Singapore",
+            "status": "UN member state"
+        },
+        {
+            "name": "Slovakia",
+            "article": "Slovakia",
+            "url": "https://en.wikipedia.org/wiki/Slovakia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Slovenia",
+            "article": "Slovenia",
+            "url": "https://en.wikipedia.org/wiki/Slovenia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Solomon Islands",
+            "article": "Solomon_Islands",
+            "url": "https://en.wikipedia.org/wiki/Solomon_Islands",
+            "status": "UN member state"
+        },
+        {
+            "name": "Somalia",
+            "article": "Somalia",
+            "url": "https://en.wikipedia.org/wiki/Somalia",
+            "status": "UN member state"
+        },
+        {
+            "name": "South Africa",
+            "article": "South_Africa",
+            "url": "https://en.wikipedia.org/wiki/South_Africa",
+            "status": "UN member state"
+        },
+        {
+            "name": "South Korea",
+            "article": "South_Korea",
+            "url": "https://en.wikipedia.org/wiki/South_Korea",
+            "status": "UN member state"
+        },
+        {
+            "name": "South Sudan",
+            "article": "South_Sudan",
+            "url": "https://en.wikipedia.org/wiki/South_Sudan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Spain",
+            "article": "Spain",
+            "url": "https://en.wikipedia.org/wiki/Spain",
+            "status": "UN member state"
+        },
+        {
+            "name": "Sri Lanka",
+            "article": "Sri_Lanka",
+            "url": "https://en.wikipedia.org/wiki/Sri_Lanka",
+            "status": "UN member state"
+        },
+        {
+            "name": "Sudan",
+            "article": "Sudan",
+            "url": "https://en.wikipedia.org/wiki/Sudan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Suriname",
+            "article": "Suriname",
+            "url": "https://en.wikipedia.org/wiki/Suriname",
+            "status": "UN member state"
+        },
+        {
+            "name": "Sweden",
+            "article": "Sweden",
+            "url": "https://en.wikipedia.org/wiki/Sweden",
+            "status": "UN member state"
+        },
+        {
+            "name": "Switzerland",
+            "article": "Switzerland",
+            "url": "https://en.wikipedia.org/wiki/Switzerland",
+            "status": "UN member state"
+        },
+        {
+            "name": "Syria",
+            "article": "Syria",
+            "url": "https://en.wikipedia.org/wiki/Syria",
+            "status": "UN member state"
+        },
+        {
+            "name": "São Tomé and Príncipe",
+            "article": "São_Tomé_and_Príncipe",
+            "url": "https://en.wikipedia.org/wiki/São_Tomé_and_Príncipe",
+            "status": "UN member state"
+        },
+        {
+            "name": "Tajikistan",
+            "article": "Tajikistan",
+            "url": "https://en.wikipedia.org/wiki/Tajikistan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Tanzania",
+            "article": "Tanzania",
+            "url": "https://en.wikipedia.org/wiki/Tanzania",
+            "status": "UN member state"
+        },
+        {
+            "name": "Thailand",
+            "article": "Thailand",
+            "url": "https://en.wikipedia.org/wiki/Thailand",
+            "status": "UN member state"
+        },
+        {
+            "name": "Timor-Leste",
+            "article": "Timor-Leste",
+            "url": "https://en.wikipedia.org/wiki/Timor-Leste",
+            "status": "UN member state"
+        },
+        {
+            "name": "Togo",
+            "article": "Togo",
+            "url": "https://en.wikipedia.org/wiki/Togo",
+            "status": "UN member state"
+        },
+        {
+            "name": "Tonga",
+            "article": "Tonga",
+            "url": "https://en.wikipedia.org/wiki/Tonga",
+            "status": "UN member state"
+        },
+        {
+            "name": "Trinidad and Tobago",
+            "article": "Trinidad_and_Tobago",
+            "url": "https://en.wikipedia.org/wiki/Trinidad_and_Tobago",
+            "status": "UN member state"
+        },
+        {
+            "name": "Tunisia",
+            "article": "Tunisia",
+            "url": "https://en.wikipedia.org/wiki/Tunisia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Turkey",
+            "article": "Turkey",
+            "url": "https://en.wikipedia.org/wiki/Turkey",
+            "status": "UN member state"
+        },
+        {
+            "name": "Turkmenistan",
+            "article": "Turkmenistan",
+            "url": "https://en.wikipedia.org/wiki/Turkmenistan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Tuvalu",
+            "article": "Tuvalu",
+            "url": "https://en.wikipedia.org/wiki/Tuvalu",
+            "status": "UN member state"
+        },
+        {
+            "name": "Uganda",
+            "article": "Uganda",
+            "url": "https://en.wikipedia.org/wiki/Uganda",
+            "status": "UN member state"
+        },
+        {
+            "name": "Ukraine",
+            "article": "Ukraine",
+            "url": "https://en.wikipedia.org/wiki/Ukraine",
+            "status": "UN member state"
+        },
+        {
+            "name": "United Arab Emirates",
+            "article": "United_Arab_Emirates",
+            "url": "https://en.wikipedia.org/wiki/United_Arab_Emirates",
+            "status": "UN member state"
+        },
+        {
+            "name": "United Kingdom",
+            "article": "United_Kingdom",
+            "url": "https://en.wikipedia.org/wiki/United_Kingdom",
+            "status": "UN member state"
+        },
+        {
+            "name": "United States",
+            "article": "United_States",
+            "url": "https://en.wikipedia.org/wiki/United_States",
+            "status": "UN member state"
+        },
+        {
+            "name": "Uruguay",
+            "article": "Uruguay",
+            "url": "https://en.wikipedia.org/wiki/Uruguay",
+            "status": "UN member state"
+        },
+        {
+            "name": "Uzbekistan",
+            "article": "Uzbekistan",
+            "url": "https://en.wikipedia.org/wiki/Uzbekistan",
+            "status": "UN member state"
+        },
+        {
+            "name": "Vanuatu",
+            "article": "Vanuatu",
+            "url": "https://en.wikipedia.org/wiki/Vanuatu",
+            "status": "UN member state"
+        },
+        {
+            "name": "Vatican City",
+            "article": "Vatican_City",
+            "url": "https://en.wikipedia.org/wiki/Vatican_City",
+            "status": "UN General Assembly observer state"
+        },
+        {
+            "name": "Venezuela",
+            "article": "Venezuela",
+            "url": "https://en.wikipedia.org/wiki/Venezuela",
+            "status": "UN member state"
+        },
+        {
+            "name": "Vietnam",
+            "article": "Vietnam",
+            "url": "https://en.wikipedia.org/wiki/Vietnam",
+            "status": "UN member state"
+        },
+        {
+            "name": "Yemen",
+            "article": "Yemen",
+            "url": "https://en.wikipedia.org/wiki/Yemen",
+            "status": "UN member state"
+        },
+        {
+            "name": "Zambia",
+            "article": "Zambia",
+            "url": "https://en.wikipedia.org/wiki/Zambia",
+            "status": "UN member state"
+        },
+        {
+            "name": "Zimbabwe",
+            "article": "Zimbabwe",
+            "url": "https://en.wikipedia.org/wiki/Zimbabwe",
+            "status": "UN member state"
+        }
+    ]
+}

@@ -1,4 +1,8 @@
 """Discover sovereign states from Wikipedia."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
 import re
 
 from collections import Counter
@@ -109,6 +113,44 @@ def discover_countries() -> list[dict[str, str]]:
         key=lambda country: country["name"].casefold()
     )
 
+def save_manifest(countries: list[dict[str, str]]) -> None:
+    """Validate and save the discovered country manifest."""
+
+    status_counts = Counter(
+        country["status"] for country in countries
+    )
+
+    unique_articles = {
+        country["article"] for country in countries
+    }
+
+    if (
+        len(countries) != 195
+        or len(unique_articles) != 195
+        or status_counts["UN member state"] != 193
+        or status_counts["UN General Assembly observer state"] != 2
+    ):
+        raise ValueError("Invalid country manifest.")
+
+    data_dir = Path(__file__).resolve().parent / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = {
+        "source": PAGE_URL,
+        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "total_countries": len(countries),
+        "status_counts": dict(status_counts),
+        "countries": countries,
+    }
+
+    manifest_path = data_dir / "manifest.json"
+
+    manifest_path.write_text(
+        json.dumps(manifest, indent=4, ensure_ascii=False),
+        encoding="utf-8"
+    )
+
+    print(f"\nManifest saved to: {manifest_path}")
 
 if __name__ == "__main__":
     countries = discover_countries()
@@ -117,6 +159,7 @@ if __name__ == "__main__":
         print(f"{index}. {country['name']} - {country['article']}")
 
     print(f"\nTotal countries: {len(countries)}")
+    save_manifest(countries)
 
 status_counts = Counter(
     country["status"] for country in countries
