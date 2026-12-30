@@ -2,7 +2,7 @@
 
 import re
 from urllib.parse import urlsplit
-
+from decimal import Decimal
 from bs4 import BeautifulSoup, Tag
 
 
@@ -26,33 +26,50 @@ def clean_capital(text: str) -> str:
 
 def extract_capital(value: Tag) -> list[str] | None:
     """Extract capital names from an infobox cell."""
+
+    # Remove references, coordinates and styling elements.
     for element in value.select(
-        "sup, .coordinates, .geo, .geo-dms, .geo-dec, "
-        ".geo-multi-punct, .geo-nondefault, .geo-default"
+        "sup, .reference, .mw-ref, .coordinates, "
+        ".geo-inline, .geo, .geo-dms, .geo-dec, "
+        ".geo-multi-punct, .geo-nondefault, .geo-default, "
+        "style, script"
     ):
-        element.decompose()
+        if element.parent is not None:
+            element.decompose()
+
+    # Preserve separators between capital names.
+    separator = "|||"
+
+    for element in value.find_all(["br", "hr"]):
+        element.replace_with(separator)
+
+    for element in value.find_all(["li", "div", "p"]):
+        element.insert_after(separator)
+
+    text = value.get_text(" ", strip=True)
+
+    # Remove explanatory text enclosed in parentheses.
+    while re.search(r"\([^()]*\)", text):
+        text = re.sub(r"\([^()]*\)", "", text)
 
     capitals = []
 
-    for link in value.find_all("a", href=True):
-        href = urlsplit(link["href"])
+    for part in re.split(r"\|\|\||;", text):
+        name = clean_capital(part).strip(" ,;:/")
 
-        if href.netloc and href.netloc != "en.wikipedia.org":
+        if not name:
             continue
 
-        if not href.path.startswith(("/wiki/", "./")):
+        if name.casefold() in {
+            "none",
+            "no capital",
+            "no official capital",
+            "n/a",
+        }:
             continue
 
-        name = clean_capital(link.get_text(" ", strip=True))
-
-        if name and name not in capitals:
+        if name not in capitals:
             capitals.append(name)
-
-    if not capitals:
-        text = clean_capital(value.get_text(" ", strip=True))
-
-        if text:
-            capitals.append(text)
 
     return capitals or None
 
@@ -73,18 +90,33 @@ def parse_number(text: str) -> float:
 
 
 def extract_population(text: str) -> int | None:
-    """Extract population as an integer."""
+    """Extract population, including abbreviated numerical values."""
+
     match = re.match(
-        rf"^\s*({NUMBER_PATTERN})(?![\d.,])",
-        text
+        rf"^\s*({NUMBER_PATTERN})(?![\d.,])"
+        r"(?:\s*(thousand|million|billion)\b)?",
+        text,
+        flags=re.IGNORECASE
     )
 
     if match is None:
         return None
 
-    number = re.sub(r"[,\s]", "", match.group(1))
+    number_text = re.sub(r"[,\s]", "", match.group(1))
+    number = Decimal(number_text)
 
-    if not number.isdigit():
+    multipliers = {
+        "thousand": 1_000,
+        "million": 1_000_000,
+        "billion": 1_000_000_000,
+    }
+
+    unit = match.group(2)
+
+    if unit is not None:
+        number *= multipliers[unit.lower()]
+
+    if number != number.to_integral_value():
         return None
 
     return int(number)
@@ -255,9 +287,10 @@ def parse_country(html: str) -> dict:
         ):
             area = extract_area(text)
 
-        # Population density
+
         elif label in ("density", "population density"):
-            density = extract_density(text)
+            if density is None:
+                density = extract_density(text)
 
         # Population
         elif label == "population" or (
