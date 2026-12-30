@@ -2,13 +2,12 @@
 
 import unittest
 
-from country_parser import extract_population, parse_country
-
 from bs4 import BeautifulSoup
 
 from country_parser import (
     extract_population,
     extract_capital,
+    extract_languages,
     parse_country,
 )
 
@@ -137,6 +136,100 @@ class TestCountryParser(unittest.TestCase):
                     extract_capital(value),
                     expected
                 )
+
+    def test_secondary_languages_excluded(self) -> None:
+        """Verify that secondary language sections are excluded."""
+
+        html = """
+        <td>
+            <b>2 languages</b>
+            <div class="plainlist">
+                <ul>
+                    <li>English</li>
+                    <li>Afrikaans</li>
+                </ul>
+            </div>
+            <div class="collapsible-list">
+                <div>Languages with special status</div>
+                <ul>
+                    <li>German</li>
+                    <li>Portuguese</li>
+                </ul>
+            </div>
+        </td>
+        """
+
+        soup = BeautifulSoup(html, "html.parser")
+        value = soup.find("td")
+
+        self.assertEqual(
+            extract_languages(value),
+            ["English", "Afrikaans"]
+        )
+
+    def test_language_percentages(self) -> None:
+        """Verify that language percentages are removed."""
+
+        html = """
+        <td>
+            German (62%),
+            French (23%),
+            Italian (8%),
+            Romansh (0.5%)
+        </td>
+        """
+
+        soup = BeautifulSoup(html, "html.parser")
+        value = soup.find("td")
+
+        self.assertEqual(
+            extract_languages(value),
+            ["German", "French", "Italian", "Romansh"]
+        )
+
+    def test_national_language_fallback(self) -> None:
+        """Verify fallback to the national language."""
+
+        html = """
+        <h1>Example Country</h1>
+        <table class="infobox">
+            <tr>
+                <th>National language</th>
+                <td>Japanese</td>
+            </tr>
+        </table>
+        """
+
+        country = parse_country(html)
+
+        self.assertEqual(
+            country["language"],
+            ["Japanese"]
+        )
+
+    def test_official_language_priority(self) -> None:
+        """Verify that official languages have priority."""
+
+        html = """
+        <h1>Example Country</h1>
+        <table class="infobox">
+            <tr>
+                <th>Official languages</th>
+                <td>English</td>
+            </tr>
+            <tr>
+                <th>National language</th>
+                <td>French</td>
+            </tr>
+        </table>
+        """
+
+        country = parse_country(html)
+
+        self.assertEqual(
+            country["language"],
+            ["English"]
+        )
 
 
 if __name__ == "__main__":

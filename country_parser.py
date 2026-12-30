@@ -151,34 +151,80 @@ def extract_density(text: str) -> float | None:
 
 
 def extract_languages(value: Tag) -> list[str] | None:
-    """Extract official languages from an infobox cell."""
+    """Extract languages from an infobox cell."""
+
+    # Remove references and styling elements.
+    for element in value.select(
+        "sup, .reference, .mw-ref, style, script"
+    ):
+        if element.parent is not None:
+            element.decompose()
+
+    # Remove secondary language sections.
+    secondary_labels = (
+        "languages with special status",
+        "regional language",
+        "minority language",
+    )
+
+    for section in value.select(".collapsible-list"):
+        heading = section.find("div", recursive=False)
+
+        if heading is None:
+            continue
+
+        heading_text = heading.get_text(
+            " ", strip=True
+        ).casefold()
+
+        if any(
+            label in heading_text
+            for label in secondary_labels
+        ):
+            section.decompose()
+
+    items = value.find_all("li")
+
+    if items:
+        texts = [
+            item.get_text(" ", strip=True)
+            for item in items
+            if item.find_parent("li") is None
+        ]
+    else:
+        for separator in value.find_all("br"):
+            separator.replace_with(";")
+
+        texts = [value.get_text(" ", strip=True)]
+
     languages = []
 
-    for link in value.find_all("a", href=True):
-        href = urlsplit(link["href"])
+    for text in texts:
+        # Remove explanations and percentages.
+        while re.search(r"\([^()]*\)", text):
+            text = re.sub(r"\([^()]*\)", "", text)
 
-        if href.netloc and href.netloc != "en.wikipedia.org":
-            continue
+        for part in re.split(r"[,;•]", text):
+            language = re.sub(r"\s+", " ", part).strip()
 
-        if not href.path.startswith(("/wiki/", "./")):
-            continue
+            if not language:
+                continue
 
-        language = link.get_text(" ", strip=True)
+            # Ignore summaries such as "12 languages".
+            if re.fullmatch(
+                r"\d+\s+languages?",
+                language,
+                flags=re.IGNORECASE
+            ):
+                continue
 
-        if language and language not in languages:
-            languages.append(language)
+            if language.casefold() in {"none", "n/a"}:
+                continue
 
-    if not languages:
-        text = clean_cell_text(value)
-
-        languages = [
-            language.strip()
-            for language in re.split(r"[,;]", text)
-            if language.strip()
-        ]
+            if language not in languages:
+                languages.append(language)
 
     return languages or None
-
 
 def extract_timezones(text: str) -> list[str]:
     """Extract and normalize UTC offsets."""
@@ -231,6 +277,7 @@ def parse_country(html: str) -> dict:
     area = None
     density = None
     languages = None
+    national_languages = None
     timezones = []
     political_system = None
     section = None
@@ -267,8 +314,23 @@ def parse_country(html: str) -> dict:
             political_system = extract_political_system(text)
 
         # Official languages
+        # Official languages
         elif label.startswith("official") and "language" in label:
-            languages = extract_languages(value)
+            extracted = extract_languages(value)
+
+            if extracted:
+                languages = list(dict.fromkeys(
+                    (languages or []) + extracted
+                ))
+
+        # National languages
+        elif label.startswith("national") and "language" in label:
+            extracted = extract_languages(value)
+
+            if extracted:
+                national_languages = list(dict.fromkeys(
+                    (national_languages or []) + extracted
+                ))
 
         # Time zones, including daylight saving time
         elif (
@@ -326,7 +388,7 @@ def parse_country(html: str) -> dict:
         "population": population,
         "area": area,
         "density": density,
-        "language": languages,
+        "language": languages or national_languages,
         "timezone": timezones or None,
         "political_system": political_system,
     }
