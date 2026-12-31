@@ -2,12 +2,58 @@
 
 import re
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
+
+
+COUNTRY_ROW_ALIASES = {
+    "denmark": "Denmark, Kingdom of",
+    "netherlands": "Netherlands, Kingdom of",
+}
+
+NEIGHBOR_ALIASES = {
+    "greenland (denmark)": "Denmark",
+    "sint maarten (netherlands)": "Netherlands",
+    "saint martin (france)": "France",
+}
+
+
+def extract_row_name(cell: Tag) -> str:
+    """Extract the primary country name from a table cell."""
+    bold = cell.find("b")
+
+    if bold:
+        for link in bold.find_all("a"):
+            name = link.get_text(" ", strip=True)
+
+            if name:
+                return name
+
+    return cell.get_text(" ", strip=True)
+
+
+def normalize_neighbor(name: str) -> str:
+    """Normalize a neighbor name and its territorial affiliation."""
+    name = re.sub(r"\s+", " ", name).strip()
+
+    # Remove the number of distinct borders.
+    name = re.sub(r"\s*\(\d+\)\s*$", "", name)
+
+    # Normalize whitespace inside parentheses.
+    name = re.sub(r"\(\s+", "(", name)
+    name = re.sub(r"\s+\)", ")", name)
+
+    name = name.strip()
+
+    return NEIGHBOR_ALIASES.get(name.casefold(), name)
 
 
 def parse_neighbors(html: str, country: str) -> list[str] | None:
     """Extract land-border neighbors for a country."""
     soup = BeautifulSoup(html, "html.parser")
+
+    target_name = COUNTRY_ROW_ALIASES.get(
+        country.casefold(), country
+    )
 
     for table in soup.find_all("table", class_="wikitable"):
         headers = table.find_all("th")
@@ -28,11 +74,12 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
 
             for cell in cells:
                 for reference in cell.select(".reference, .mw-ref"):
-                    reference.decompose()
+                    if reference.parent is not None:
+                        reference.decompose()
 
-            name = cells[0].get_text(" ", strip=True)
+            name = extract_row_name(cells[0])
 
-            if name.casefold() != country.casefold():
+            if name.casefold() != target_name.casefold():
                 continue
 
             expected_count = int(
@@ -44,7 +91,6 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
 
             neighbors_cell = cells[-1]
 
-            # Preserve the separation between neighbors.
             for separator in neighbors_cell.find_all("br"):
                 separator.replace_with("|||")
 
@@ -52,7 +98,7 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
                 item.insert_after("|||")
 
             text = neighbors_cell.get_text(" ", strip=True)
-            neighbors = []
+            raw_neighbors = set()
 
             for entry in text.split("|||"):
                 if ":" not in entry:
@@ -60,20 +106,24 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
 
                 neighbor = entry.split(":", 1)[0].strip()
 
-                # Remove the number of distinct borders.
                 neighbor = re.sub(
                     r"\s*\(\d+\)\s*$", "", neighbor
                 ).strip()
 
-                if neighbor and neighbor not in neighbors:
-                    neighbors.append(neighbor)
+                if neighbor:
+                    raw_neighbors.add(neighbor)
 
-            if len(neighbors) != expected_count:
+            if len(raw_neighbors) != expected_count:
                 raise ValueError(
                     f"Unexpected neighbor count for {country}: "
                     f"expected {expected_count}, "
-                    f"found {len(neighbors)}"
+                    f"found {len(raw_neighbors)}"
                 )
+
+            neighbors = {
+                normalize_neighbor(neighbor)
+                for neighbor in raw_neighbors
+            }
 
             return sorted(neighbors)
 
