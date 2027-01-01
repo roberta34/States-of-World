@@ -316,6 +316,51 @@ class TestMain(unittest.TestCase):
             (self.data_dir / "pilot").exists()
         )
 
+    def test_full_crawl_export(self):
+        """Verify collection of the entire synthetic manifest."""
+        self.run_main(["--crawl"])
+
+        report = json.loads(
+            (self.data_dir / "quality_report.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+        candidates = json.loads(
+            (self.data_dir / "countries_candidate.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+        manifest = json.loads(
+            (self.data_dir / "manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+        expected_ids = {
+            record["article"]
+            for record in manifest["countries"]
+        }
+
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["expected_countries"], 195)
+        self.assertEqual(report["collected_countries"], 195)
+        self.assertEqual(report["neighbor_check_mode"], "full")
+        self.assertTrue(report["candidate_written"])
+        self.assertEqual(report["export_status"], "completed")
+        self.assertFalse(report["published"])
+        self.assertEqual(len(candidates), 195)
+
+        self.assertEqual(
+            {country["country_id"] for country in candidates},
+            expected_ids
+        )
+
+        self.assertFalse(
+            (self.data_dir / "countries.json").exists()
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -126,12 +126,6 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    # Temporarily prevent full crawling before integration tests.
-    if args.crawl:
-        parser.error(
-            "Full crawl requires completed integration tests."
-        )
-
     # Start measuring collection duration.
     started_at = time.perf_counter()
 
