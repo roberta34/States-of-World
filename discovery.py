@@ -1,12 +1,11 @@
-"""Discover sovereign states from Wikipedia."""
-import json
-from datetime import datetime, timezone
-from pathlib import Path
+"""Discover sovereign states and external entities from Wikipedia."""
 
+import json
 import re
 
 from collections import Counter
-
+from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
@@ -28,13 +27,37 @@ ARTICLE_OVERRIDES = {
     "Palestine": "State_of_Palestine",
 }
 
-def discover_countries() -> list[dict[str, str]]:
-    """Discover countries and their Wikipedia articles."""
 
-    html = fetch_country_page(PAGE_NAME)
+def normalize_status(status: str) -> str:
+    """Normalize membership status labels from Wikipedia."""
+    status = re.sub(
+        r"^[A-Z]\s*(?=UN\b|No membership\b|Member of\b)",
+        "",
+        status
+    ).strip()
+
+    if status.startswith("UN General Assembly observer state"):
+        return "UN General Assembly observer state"
+
+    return status
+
+
+def is_external_status(status: str) -> bool:
+    """Identify entities outside the project's UN-based scope."""
+    if status == "No membership":
+        return True
+
+    return re.fullmatch(
+        r"Member of .+ UN speciali[sz]ed agenc(?:y|ies)",
+        status
+    ) is not None
+
+
+def parse_entities(html: str) -> list[dict[str, str]]:
+    """Extract country and external entity records from HTML."""
     soup = BeautifulSoup(html, "html.parser")
 
-    countries = []
+    entities = []
     seen_articles = set()
 
     for table in soup.find_all("table", class_="wikitable"):
@@ -57,16 +80,23 @@ def discover_countries() -> list[dict[str, str]]:
 
             for cell in cells:
                 for reference in cell.select(".reference, .mw-ref"):
-                    reference.decompose()
+                    if reference.parent is not None:
+                        reference.decompose()
 
             for index, cell in enumerate(cells):
-                status = cell.get_text(" ", strip=True)
-                status = re.sub(r"^[A-Z]\s*(?=UN\b)", "", status)
 
-                if status.startswith("UN General Assembly observer state"):
-                    status = "UN General Assembly observer state"
+                status = normalize_status(
+                    cell.get_text(" ", strip=True)
+                )
 
-                if status not in VALID_STATUSES or index == 0:
+                if index == 0:
+                    continue
+
+                # Accept both in-scope and external entities.
+                if (
+                    status not in VALID_STATUSES
+                    and not is_external_status(status)
+                ):
                     continue
 
                 country_cell = cells[index - 1]
@@ -94,12 +124,16 @@ def discover_countries() -> list[dict[str, str]]:
 
                     if article in ARTICLE_OVERRIDES:
                         article = ARTICLE_OVERRIDES[article]
-                        url = urljoin(PAGE_URL, f"/wiki/{article}")
+
+                        url = urljoin(
+                            PAGE_URL,
+                            f"/wiki/{article}"
+                        )
 
                     if article not in seen_articles:
                         seen_articles.add(article)
 
-                        countries.append({
+                        entities.append({
                             "name": name,
                             "article": article,
                             "url": url,
@@ -109,9 +143,32 @@ def discover_countries() -> list[dict[str, str]]:
                     break
 
     return sorted(
-        countries,
-        key=lambda country: country["name"].casefold()
+        entities,
+        key=lambda entity: entity["name"].casefold()
     )
+
+
+def discover_countries() -> list[dict[str, str]]:
+    """Discover countries included in the project's scope."""
+    html = fetch_country_page(PAGE_NAME)
+
+    return [
+        entity
+        for entity in parse_entities(html)
+        if entity["status"] in VALID_STATUSES
+    ]
+
+
+def discover_external_entities() -> list[dict[str, str]]:
+    """Discover entities outside the project's defined scope."""
+    html = fetch_country_page(PAGE_NAME)
+
+    return [
+        entity
+        for entity in parse_entities(html)
+        if is_external_status(entity["status"])
+    ]
+
 
 def save_manifest(countries: list[dict[str, str]]) -> None:
     """Validate and save the discovered country manifest."""
@@ -121,7 +178,8 @@ def save_manifest(countries: list[dict[str, str]]) -> None:
     )
 
     unique_articles = {
-        country["article"] for country in countries
+        country["article"]
+        for country in countries
     }
 
     if (
@@ -152,23 +210,27 @@ def save_manifest(countries: list[dict[str, str]]) -> None:
 
     print(f"\nManifest saved to: {manifest_path}")
 
+
 if __name__ == "__main__":
     countries = discover_countries()
 
     for index, country in enumerate(countries, start=1):
-        print(f"{index}. {country['name']} - {country['article']}")
+        print(
+            f"{index}. {country['name']} - {country['article']}"
+        )
 
     print(f"\nTotal countries: {len(countries)}")
+
     save_manifest(countries)
 
-status_counts = Counter(
-    country["status"] for country in countries
-)
+    status_counts = Counter(
+        country["status"] for country in countries
+    )
 
-for status, count in status_counts.items():
-    print(f"{status}: {count}")
+    for status, count in status_counts.items():
+        print(f"{status}: {count}")
 
-print(
-    "Unique articles:",
-    len({country["article"] for country in countries})
-)
+    print(
+        "Unique articles:",
+        len({country["article"] for country in countries})
+    )
