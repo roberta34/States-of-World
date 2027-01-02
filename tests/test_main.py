@@ -497,6 +497,42 @@ class TestMain(unittest.TestCase):
                 [second]
             )
 
+    def test_external_catalog_forwarded_to_exporter(self):
+        """Verify that the external catalog reaches the exporter."""
+        external_entity = {
+            "name": "External Example",
+            "article": "External_Example",
+            "url": "https://en.wikipedia.org/wiki/External_Example",
+            "status": "No membership"
+        }
+
+        with (
+            patch(
+                "main.find_external_candidates",
+                return_value={"external example"}
+            ),
+            patch(
+                "main.parse_entities",
+                return_value=[external_entity]
+            ),
+            patch(
+                "main.extract_border_entities",
+                return_value=[]
+            ),
+            patch(
+                "main.export_results",
+                wraps=main.export_results
+            ) as export_mock
+        ):
+            self.run_main(["--pilot"])
+
+        export_mock.assert_called_once()
+
+        catalog = export_mock.call_args.kwargs["external_entities"]
+
+        self.assertEqual(len(catalog), 1)
+        self.assertEqual(catalog[0]["name"], "External Example")
+
 
 if __name__ == "__main__":
     unittest.main()

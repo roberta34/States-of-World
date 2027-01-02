@@ -511,7 +511,8 @@ def main() -> None:
             articles,
             output_dir,
             check_all_neighbors=args.crawl,
-            publish=False
+            publish=False,
+            external_entities=external_entities
         )
 
         report = json.loads(
