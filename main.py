@@ -10,9 +10,19 @@ from requests.exceptions import RequestException
 from crawler import fetch_country_page
 from country_parser import parse_country
 from exporter import export_results, write_json_atomic
-from neighbors_parser import COUNTRY_ROW_ALIASES, parse_neighbors
+from neighbors_parser import (
+    COUNTRY_ROW_ALIASES,
+    extract_border_entities,
+    parse_neighbors,
+)
 from timezone_parser import parse_timezone_table
-
+from discovery import (
+    ARTICLE_OVERRIDES,
+    PAGE_NAME as DISCOVERY_PAGE,
+    PAGE_URL as DISCOVERY_URL,
+    is_external_status,
+    parse_entities,
+)
 
 MANIFEST_PATH = (
     Path(__file__).resolve().parent
@@ -157,6 +167,86 @@ def build_country_lookup(
         for alias, articles in alias_candidates.items()
         if len(articles) == 1
     }
+
+def find_external_candidates(
+    countries: list[dict],
+    country_lookup: dict[str, str]
+) -> set[str]:
+    """Identify neighbor names not resolved within the country scope."""
+    known_names = set(country_lookup)
+
+    known_names.update(
+        name.strip().casefold()
+        for name in country_lookup.values()
+    )
+
+    candidates = set()
+
+    for country in countries:
+        neighbors = country.get("neighbors")
+
+        if not isinstance(neighbors, list):
+            continue
+
+        for neighbor in neighbors:
+            if isinstance(neighbor, str):
+                key = neighbor.strip().casefold()
+
+                if key and key not in known_names:
+                    candidates.add(key)
+
+    return candidates
+
+
+def build_external_catalog(
+    manifest: dict[str, dict],
+    candidate_names: set[str],
+    discovered_entities: list[dict[str, str]],
+    border_entities: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    """Build a catalog of source-backed external neighbor entities."""
+    known_articles = {
+        article.replace(" ", "_").casefold()
+        for article in manifest
+    }
+
+    catalog = {}
+
+    for entity in discovered_entities + border_entities:
+        key = entity["name"].strip().casefold()
+
+        article = ARTICLE_OVERRIDES.get(
+            entity["article"],
+            entity["article"]
+        )
+
+        article_key = article.replace(" ", "_").casefold()
+
+        # Include only entities encountered as external neighbors.
+        if key not in candidate_names:
+            continue
+
+        # Do not classify in-scope countries as external entities.
+        if article_key in known_articles:
+            continue
+
+        previous = catalog.get(key)
+
+        if (
+            previous is not None
+            and previous["article"] != entity["article"]
+        ):
+            raise ValueError(
+                f"Conflicting external entity identity: "
+                f"{entity['name']}"
+            )
+
+        catalog.setdefault(key, dict(entity))
+
+    return sorted(
+        catalog.values(),
+        key=lambda entity: entity["name"].casefold()
+    )
 
 
 def main() -> None:
@@ -323,6 +413,61 @@ def main() -> None:
             )
         else:
             successful += 1
+
+    # Identify and resolve external neighbor entities.
+    external_entities = []
+
+    candidate_names = find_external_candidates(
+        countries,
+        country_lookup
+    )
+
+    if candidate_names:
+
+        try:
+            discovery_html = fetch_country_page(
+                DISCOVERY_PAGE,
+                refresh=args.refresh
+            )
+
+            discovered_entities = [
+                {
+                    **entity,
+                    "source_url": DISCOVERY_URL
+                }
+                for entity in parse_entities(discovery_html)
+                if is_external_status(entity["status"])
+            ]
+
+            borders_source_url = (
+                f"https://en.wikipedia.org/wiki/{BORDERS_PAGE}"
+            )
+
+            border_entities = extract_border_entities(
+                borders_html,
+                borders_source_url
+            )
+
+            external_entities = build_external_catalog(
+                manifest,
+                candidate_names,
+                discovered_entities,
+                border_entities
+            )
+
+            print(
+                "Identified external entities:",
+                len(external_entities)
+            )
+
+        except (RequestException, OSError, ValueError) as error:
+            crawl_errors.append({
+                "article": DISCOVERY_PAGE,
+                "stage": "external_entities",
+                "error": str(error)
+            })
+
+            print(f"External entity discovery error: {error}")
 
     # Calculate collection duration before validation and export.
     collection_duration = round(

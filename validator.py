@@ -196,8 +196,10 @@ def validate_dataset(
     expected_articles: list[str],
     *,
     check_all_neighbors: bool = True,
+    external_entities: list[dict[str, str]] | None = None,
 ) -> dict:
     """Validate dataset coverage, uniqueness and neighbor relations."""
+
     country_ids = []
     country_names = []
     country_errors = []
@@ -207,6 +209,28 @@ def validate_dataset(
 
     valid_countries = 0
 
+    # Index known external entities.
+    external_by_name = {}
+
+    for entity in external_entities or []:
+        key = entity["name"].strip().casefold()
+
+        if not key or not entity["article"] or not entity["url"]:
+            raise ValueError("Invalid external entity record")
+
+        previous = external_by_name.get(key)
+
+        if (
+            previous is not None
+            and previous["article"] != entity["article"]
+        ):
+            raise ValueError(
+                f"Ambiguous external entity: {entity['name']}"
+            )
+
+        external_by_name.setdefault(key, entity)
+
+    # Validate individual country records.
     for country in countries:
         country_id = country.get("country_id")
         name = country.get("name")
@@ -266,6 +290,7 @@ def validate_dataset(
     unresolved_neighbors = []
     asymmetric_neighbors = []
     unchecked_neighbors = []
+    external_neighbors = []
 
     for country in countries:
         name = country.get("name")
@@ -287,13 +312,22 @@ def validate_dataset(
                     "neighbor": neighbor,
                 }
 
-                if check_all_neighbors:
+                # Check whether the neighbor is a known external entity.
+                external_entity = external_by_name.get(neighbor_key)
+
+                if external_entity is not None:
+                    relation["entity"] = dict(external_entity)
+                    external_neighbors.append(relation)
+
+                elif check_all_neighbors:
                     unresolved_neighbors.append(relation)
+
                 else:
                     unchecked_neighbors.append(relation)
 
                 continue
 
+            # Validate reciprocal internal neighbor relations.
             reverse_neighbors = neighbor_country.get("neighbors")
 
             if not isinstance(reverse_neighbors, list):
@@ -337,6 +371,7 @@ def validate_dataset(
         "unresolved_neighbors": unresolved_neighbors,
         "asymmetric_neighbors": asymmetric_neighbors,
         "unchecked_neighbors": unchecked_neighbors,
+        "external_neighbors": external_neighbors,
         "neighbor_check_mode": (
             "full" if check_all_neighbors else "subset"
         ),

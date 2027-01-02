@@ -3,6 +3,7 @@
 import re
 
 from bs4 import BeautifulSoup, Tag
+from urllib.parse import unquote, urljoin, urlsplit
 
 
 COUNTRY_ROW_ALIASES = {
@@ -210,3 +211,70 @@ def parse_neighbors(
         )
 
     return sorted(largest)
+
+def extract_border_entities(
+    html: str,
+    source_url: str
+) -> list[dict[str, str]]:
+    """Extract geographic entity identities from land-border tables."""
+    soup = BeautifulSoup(html, "html.parser")
+    entities = {}
+
+    for table in soup.find_all("table", class_="wikitable"):
+        headers = table.find_all("th")
+
+        if not any(
+            "land border neighbours" in header.get_text(
+                " ", strip=True
+            ).lower()
+            for header in headers
+        ):
+            continue
+
+        for row in table.find_all("tr"):
+            cells = row.find_all(["th", "td"], recursive=False)
+
+            if len(cells) < 6:
+                continue
+
+            bold = cells[0].find("b")
+
+            if bold is None:
+                continue
+
+            for link in bold.find_all("a", href=True):
+                name = link.get_text(" ", strip=True)
+                url = urljoin(source_url, link["href"])
+                parsed_url = urlsplit(url)
+
+                if not name:
+                    continue
+
+                if parsed_url.netloc != "en.wikipedia.org":
+                    continue
+
+                if not parsed_url.path.startswith("/wiki/"):
+                    continue
+
+                article = unquote(
+                    parsed_url.path.removeprefix("/wiki/")
+                )
+
+                if not article or ":" in article:
+                    continue
+
+                key = (name.casefold(), article)
+
+                entities[key] = {
+                    "name": name,
+                    "article": article,
+                    "url": url,
+                    "source_url": source_url,
+                }
+
+                break
+
+    return sorted(
+        entities.values(),
+        key=lambda entity: entity["name"].casefold()
+    )

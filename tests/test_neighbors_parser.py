@@ -2,7 +2,8 @@
 
 import unittest
 
-from neighbors_parser import normalize_neighbor, parse_neighbors
+from neighbors_parser import normalize_neighbor, parse_neighbors, extract_border_entities
+
 
 
 class TestNeighborsParser(unittest.TestCase):
@@ -275,6 +276,50 @@ class TestNeighborRegression(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             parse_neighbors(html, "Example")
+
+    def test_extract_border_entities(self):
+        """Extract unique entity identities from Wikipedia links."""
+        html = """
+        <table class="wikitable">
+            <tr>
+                <th>Land border neighbours</th>
+            </tr>
+            <tr>
+                <td>
+                    <b><a href="/wiki/Example">Example</a></b>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td>Neighbor: 100 km</td>
+            </tr>
+            <tr>
+                <td>
+                    <b><a href="/wiki/Example">Example</a></b>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>2</td>
+                <td>Neighbor: 100 km</td>
+            </tr>
+        </table>
+        """
+
+        source_url = "https://en.wikipedia.org/wiki/Border_table"
+
+        entities = extract_border_entities(html, source_url)
+
+        self.assertEqual(len(entities), 1)
+        self.assertEqual(entities[0]["name"], "Example")
+        self.assertEqual(entities[0]["article"], "Example")
+        self.assertEqual(entities[0]["source_url"], source_url)
+
+        self.assertEqual(
+            entities[0]["url"],
+            "https://en.wikipedia.org/wiki/Example"
+        )
 
 if __name__ == "__main__":
     unittest.main()

@@ -416,6 +416,87 @@ class TestMain(unittest.TestCase):
         self.assertEqual(lookup["example a"], "Example A")
         self.assertEqual(lookup["example b"], "Example B")
 
+    def test_find_external_candidates(self):
+        """Identify only neighbors outside the known country scope."""
+        countries = [
+            {
+                "neighbors": ["Example A", "External Example"]
+            },
+            {
+                "neighbors": None
+            }
+        ]
+
+        lookup = {
+            "example a": "Example A"
+        }
+
+        self.assertEqual(
+            main.find_external_candidates(countries, lookup),
+            {"external example"}
+        )
+
+    def test_build_external_catalog(self):
+        """Combine external entities from both Wikipedia sources."""
+        manifest = {
+            "Example_A": {"name": "Example A"}
+        }
+
+        discovered_entities = [
+            {
+                "name": "External A",
+                "article": "External_A",
+                "url": "https://en.wikipedia.org/wiki/External_A"
+            }
+        ]
+
+        border_entities = [
+            {
+                "name": "External B",
+                "article": "External_B",
+                "url": "https://en.wikipedia.org/wiki/External_B"
+            },
+            {
+                "name": "Example Alias",
+                "article": "Example_A",
+                "url": "https://en.wikipedia.org/wiki/Example_A"
+            }
+        ]
+
+        catalog = main.build_external_catalog(
+            manifest,
+            {"external a", "external b", "example alias"},
+            discovered_entities,
+            border_entities
+        )
+
+        self.assertEqual(
+            [entity["name"] for entity in catalog],
+            ["External A", "External B"]
+        )
+
+    def test_conflicting_external_catalog(self):
+        """Reject conflicting sources for the same external entity."""
+        first = {
+            "name": "External Example",
+            "article": "First_Article",
+            "url": "https://en.wikipedia.org/wiki/First_Article"
+        }
+
+        second = {
+            "name": "External Example",
+            "article": "Second_Article",
+            "url": "https://en.wikipedia.org/wiki/Second_Article"
+        }
+
+        with self.assertRaises(ValueError):
+            main.build_external_catalog(
+                {},
+                {"external example"},
+                [first],
+                [second]
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

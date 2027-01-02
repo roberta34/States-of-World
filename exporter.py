@@ -50,13 +50,16 @@ def export_results(
     *,
     check_all_neighbors: bool = True,
     publish: bool = False,
+    external_entities: list[dict[str, str]] | None = None,
 ) -> bool:
     """Export data and publish only a complete validated dataset."""
 
+    # Validate country information and external neighbor identities.
     report = validate_dataset(
         countries,
         expected_articles,
         check_all_neighbors=check_all_neighbors,
+        external_entities=external_entities,
     )
 
     publication_blockers = []
