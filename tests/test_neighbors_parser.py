@@ -219,5 +219,22 @@ class TestNeighborRegression(unittest.TestCase):
             ["Territory (Unknown State)"]
         )
 
+    def test_paragraph_boundaries(self):
+        """Prevent text concatenation across paragraph boundaries."""
+        html = self.make_html(
+            "Example",
+            2,
+            "Supplementary territory 25 km"
+            "<p>"
+            "Country A: 100 km<br>"
+            "Country B: 200 km"
+            "</p>"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Example"),
+            ["Country A", "Country B"]
+        )
+
 if __name__ == "__main__":
     unittest.main()

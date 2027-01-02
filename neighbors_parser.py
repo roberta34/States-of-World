@@ -147,7 +147,9 @@ def parse_neighbors(
             for separator in neighbors_cell.find_all("br"):
                 separator.replace_with("|||")
 
+            # Preserve both boundaries of paragraphs and list items.
             for item in neighbors_cell.find_all(["li", "p"]):
+                item.insert_before("|||")
                 item.insert_after("|||")
 
             text = neighbors_cell.get_text(" ", strip=True)
