@@ -131,7 +131,10 @@ def validate_country(country: dict) -> dict:
         if field == "neighbors":
             name = country.get("name")
 
-            if isinstance(name, str) and name.strip().casefold() in normalized:
+            if (
+                isinstance(name, str)
+                and name.strip().casefold() in normalized
+            ):
                 errors.append("Country cannot be its own neighbor")
 
     return {
@@ -139,6 +142,7 @@ def validate_country(country: dict) -> dict:
         "missing_fields": missing_fields,
         "errors": errors,
     }
+
 
 def check_density_consistency(country: dict) -> dict | None:
     """Identify significant population density discrepancies."""
@@ -190,6 +194,7 @@ def check_density_consistency(country: dict) -> dict | None:
         "calculated_density": round(calculated_density, 2),
         "relative_difference_percent": round(difference, 2),
     }
+
 
 def validate_dataset(
     countries: list[dict],
@@ -289,6 +294,7 @@ def validate_dataset(
     # Check neighbor relations.
     unresolved_neighbors = []
     asymmetric_neighbors = []
+    explained_asymmetric_neighbors = []
     unchecked_neighbors = []
     external_neighbors = []
 
@@ -340,10 +346,55 @@ def validate_dataset(
             }
 
             if name.strip().casefold() not in reverse_names:
-                asymmetric_neighbors.append({
+                relation = {
                     "country": name,
                     "neighbor": neighbor,
-                })
+                }
+
+                explanations = []
+
+                # Explain a scope difference only using source-backed
+                # affiliations of entities in the actual reverse list.
+                for reverse_neighbor in reverse_neighbors:
+                    if not isinstance(reverse_neighbor, str):
+                        continue
+
+                    external_entity = external_by_name.get(
+                        reverse_neighbor.strip().casefold()
+                    )
+
+                    if external_entity is None:
+                        continue
+
+                    affiliation = external_entity.get(
+                        "affiliation_country", ""
+                    )
+                    evidence = external_entity.get("affiliation_evidence")
+                    source_url = external_entity.get(
+                        "affiliation_source_url"
+                    )
+
+                    if (
+                        isinstance(affiliation, str)
+                        and affiliation.strip().casefold()
+                        == name.strip().casefold()
+                        and isinstance(evidence, str)
+                        and evidence.strip()
+                        and isinstance(source_url, str)
+                        and source_url.strip()
+                    ):
+                        explanations.append({
+                            "external_neighbor": reverse_neighbor,
+                            "affiliation_country": affiliation,
+                            "evidence": evidence,
+                            "source_url": source_url,
+                        })
+
+                if explanations:
+                    relation["explanations"] = explanations
+                    explained_asymmetric_neighbors.append(relation)
+                else:
+                    asymmetric_neighbors.append(relation)
 
     valid = (
         bool(expected)
@@ -370,6 +421,7 @@ def validate_dataset(
         "country_errors": country_errors,
         "unresolved_neighbors": unresolved_neighbors,
         "asymmetric_neighbors": asymmetric_neighbors,
+        "explained_asymmetric_neighbors": explained_asymmetric_neighbors,
         "unchecked_neighbors": unchecked_neighbors,
         "external_neighbors": external_neighbors,
         "neighbor_check_mode": (

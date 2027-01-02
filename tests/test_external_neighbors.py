@@ -124,6 +124,76 @@ class TestExternalNeighbors(unittest.TestCase):
                 "completed"
             )
 
+    def test_explained_asymmetric_neighbor(self):
+        """Explain a scope difference using source-backed evidence."""
+        self.country["neighbors"] = ["Other"]
+
+        other = {
+            **self.country,
+            "country_id": "Other",
+            "name": "Other",
+            "neighbors": ["External Example"]
+        }
+
+        entity = {
+            **self.external_entity,
+            "affiliation_country": "Example",
+            "affiliation_evidence": (
+                "recognised by most countries as part of Example"
+            ),
+            "affiliation_source_url": self.external_entity["url"]
+        }
+
+        report = validate_dataset(
+            [self.country, other],
+            ["Example", "Other"],
+            external_entities=[entity],
+        )
+
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["asymmetric_neighbors"], [])
+
+        self.assertEqual(
+            len(report["explained_asymmetric_neighbors"]),
+            1
+        )
+
+        # Keep the original neighbor relationship unchanged.
+        self.assertEqual(
+            other["neighbors"],
+            ["External Example"]
+        )
+
+    def test_affiliation_without_evidence(self):
+        """Reject unexplained territorial asymmetries."""
+        self.country["neighbors"] = ["Other"]
+
+        other = {
+            **self.country,
+            "country_id": "Other",
+            "name": "Other",
+            "neighbors": ["External Example"]
+        }
+
+        entity = {
+            **self.external_entity,
+            "affiliation_country": "Example"
+        }
+
+        report = validate_dataset(
+            [self.country, other],
+            ["Example", "Other"],
+            external_entities=[entity],
+        )
+
+        self.assertFalse(report["valid"])
+        self.assertEqual(len(report["asymmetric_neighbors"]), 1)
+
+        self.assertEqual(
+            report["explained_asymmetric_neighbors"],
+            []
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

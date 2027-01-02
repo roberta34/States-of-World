@@ -278,3 +278,69 @@ def extract_border_entities(
         entities.values(),
         key=lambda entity: entity["name"].casefold()
     )
+
+def extract_external_affiliation(
+    html: str,
+    country_lookup: dict[str, str],
+    source_url: str,
+) -> dict[str, str] | None:
+    """Extract explicitly stated international recognition affiliations."""
+    soup = BeautifulSoup(html, "html.parser")
+    affiliations = {}
+
+    for paragraph in soup.find_all("p"):
+        text = paragraph.get_text(" ", strip=True)
+        text = re.sub(r"\s+", " ", text).strip()
+
+        if len(text) < 100:
+            continue
+
+        for link in paragraph.find_all("a", href=True):
+            label = link.get_text(" ", strip=True)
+
+            if not label:
+                continue
+
+            pattern = (
+                r"\brecogni[sz]ed by "
+                r"(?:most countries|the international community)"
+                r"\s+as part of\s+"
+                + re.escape(label)
+                + r"(?!\w)"
+            )
+
+            match = re.search(pattern, text, re.IGNORECASE)
+
+            if match is None:
+                continue
+
+            url = urljoin(source_url, link["href"])
+            parsed_url = urlsplit(url)
+
+            if parsed_url.netloc != "en.wikipedia.org":
+                continue
+
+            if not parsed_url.path.startswith("/wiki/"):
+                continue
+
+            article = unquote(
+                parsed_url.path.removeprefix("/wiki/")
+            )
+
+            key = article.replace("_", " ").casefold()
+            canonical_name = country_lookup.get(key)
+
+            if canonical_name is not None:
+                affiliations[canonical_name] = {
+                    "affiliation_country": canonical_name,
+                    "affiliation_evidence": match.group(0),
+                    "affiliation_source_url": source_url,
+                }
+
+        # Inspect only the first substantial introductory paragraph.
+        break
+
+    if len(affiliations) == 1:
+        return next(iter(affiliations.values()))
+
+    return None

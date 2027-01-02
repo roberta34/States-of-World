@@ -13,6 +13,7 @@ from exporter import export_results, write_json_atomic
 from neighbors_parser import (
     COUNTRY_ROW_ALIASES,
     extract_border_entities,
+    extract_external_affiliation,
     parse_neighbors,
 )
 from timezone_parser import parse_timezone_table
@@ -167,6 +168,7 @@ def build_country_lookup(
         for alias, articles in alias_candidates.items()
         if len(articles) == 1
     }
+
 
 def find_external_candidates(
     countries: list[dict],
@@ -454,6 +456,32 @@ def main() -> None:
                 discovered_entities,
                 border_entities
             )
+
+            # Enrich external entities with source-backed affiliations.
+            for entity in external_entities:
+                try:
+                    entity_html = fetch_country_page(
+                        entity["article"],
+                        refresh=args.refresh
+                    )
+
+                    affiliation = extract_external_affiliation(
+                        entity_html,
+                        country_lookup,
+                        entity["url"]
+                    )
+
+                    if affiliation is not None:
+                        entity.update(affiliation)
+
+                except (RequestException, OSError, ValueError) as error:
+                    crawl_errors.append({
+                        "article": entity["article"],
+                        "stage": "external_affiliation",
+                        "error": str(error)
+                    })
+
+                    print(f"External affiliation error: {error}")
 
             print(
                 "Identified external entities:",

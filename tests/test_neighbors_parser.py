@@ -4,6 +4,7 @@ import unittest
 
 from neighbors_parser import normalize_neighbor, parse_neighbors, extract_border_entities
 
+from neighbors_parser import extract_external_affiliation
 
 
 class TestNeighborsParser(unittest.TestCase):
@@ -320,6 +321,29 @@ class TestNeighborRegression(unittest.TestCase):
             entities[0]["url"],
             "https://en.wikipedia.org/wiki/Example"
         )
+
+    def test_external_affiliation_extraction(self):
+        """Extract an explicitly stated territorial affiliation."""
+        html = """
+        <p>
+            External Example is a partially recognised entity
+            recognised by most countries as part of
+            <a href="/wiki/Example">Example</a>.
+            It is described here for testing purposes.
+        </p>
+        """
+
+        result = extract_external_affiliation(
+            html,
+            {"example": "Example"},
+            "https://en.wikipedia.org/wiki/External_Example"
+        )
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["affiliation_country"], "Example")
+
+        self.assertTrue(result["affiliation_evidence"])
+        self.assertTrue(result["affiliation_source_url"])
 
 if __name__ == "__main__":
     unittest.main()
