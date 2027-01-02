@@ -163,5 +163,61 @@ class TestNeighborRegression(unittest.TestCase):
             ["Egypt", "Jordan", "Lebanon", "Palestine", "Syria"]
         )
 
+    def test_dynamic_territorial_affiliation(self):
+        """Resolve territorial affiliations using the country lookup."""
+        lookup = {
+            "france": "France",
+            "united kingdom": "United Kingdom"
+        }
+
+        cases = [
+            ("French Guiana (France)", "France"),
+            ("Gibraltar (United Kingdom)", "United Kingdom"),
+            (
+                "Akrotiri and Dhekelia (United Kingdom)",
+                "United Kingdom"
+            )
+        ]
+
+        for raw_name, expected_name in cases:
+            with self.subTest(neighbor=raw_name):
+                html = self.make_html(
+                    "Example",
+                    1,
+                    f"{raw_name}: 100 km"
+                )
+
+                self.assertEqual(
+                    parse_neighbors(html, "Example", lookup),
+                    [expected_name]
+                )
+
+    def test_included_enclave_annotation(self):
+        """Remove annotations describing included enclaves."""
+        html = self.make_html(
+            "Bangladesh",
+            2,
+            "India (2), including Dahagram-Angarpota: 4,053 km<br>"
+            "Myanmar: 193 km"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Bangladesh"),
+            ["India", "Myanmar"]
+        )
+
+    def test_unknown_territorial_affiliation(self):
+        """Preserve affiliations that cannot be resolved."""
+        html = self.make_html(
+            "Example",
+            1,
+            "Territory (Unknown State): 100 km"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Example", {}),
+            ["Territory (Unknown State)"]
+        )
+
 if __name__ == "__main__":
     unittest.main()

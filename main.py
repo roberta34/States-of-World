@@ -10,7 +10,7 @@ from requests.exceptions import RequestException
 from crawler import fetch_country_page
 from country_parser import parse_country
 from exporter import export_results, write_json_atomic
-from neighbors_parser import parse_neighbors
+from neighbors_parser import COUNTRY_ROW_ALIASES, parse_neighbors
 from timezone_parser import parse_timezone_table
 
 
@@ -97,6 +97,68 @@ def select_articles(
     return articles
 
 
+def build_country_lookup(
+    manifest: dict[str, dict],
+    countries: list[dict]
+) -> dict[str, str]:
+    """Build an unambiguous mapping from aliases to country names."""
+
+    parsed_names = {}
+
+    for country in countries:
+        name = country.get("name")
+
+        if isinstance(name, str) and name.strip():
+            parsed_names[country["country_id"]] = name
+
+    canonical_names = {}
+    alias_candidates: dict[str, set[str]] = {}
+
+    for article, record in manifest.items():
+
+        # Prefer the name extracted from the actual country page.
+        canonical_name = parsed_names.get(
+            article,
+            record["name"]
+        )
+
+        canonical_names[article] = canonical_name
+
+        # Collect known names from the manifest and article.
+        names = {
+            canonical_name,
+            record["name"],
+            article.replace("_", " ")
+        }
+
+        # Include existing aliases from the border table.
+        for name in tuple(names):
+            row_name = COUNTRY_ROW_ALIASES.get(
+                name.casefold()
+            )
+
+            if row_name:
+                names.add(row_name)
+
+        # Associate each normalized alias with its article identifier.
+        for name in names:
+            key = " ".join(
+                name.replace("_", " ").split()
+            ).casefold()
+
+            if key:
+                alias_candidates.setdefault(
+                    key, set()
+                ).add(article)
+
+    # Ignore ambiguous aliases instead of selecting an arbitrary country.
+    return {
+        alias: canonical_names[next(iter(articles))]
+        for alias, articles in alias_candidates.items()
+        if len(articles) == 1
+    }
+
+
 def main() -> None:
     """Download, parse, validate and export country information."""
 
@@ -151,16 +213,15 @@ def main() -> None:
     countries: list[dict] = []
     crawl_errors: list[dict] = []
 
+    # First stage: collect and parse country articles.
     for index, article in enumerate(articles, start=1):
 
-        # Display collection progress.
         if args.pilot or args.crawl:
             print(
                 f"\n[{index}/{len(articles)}] {article}",
                 flush=True
             )
 
-        # Download and parse the country article.
         try:
             html = fetch_country_page(
                 article,
@@ -206,11 +267,27 @@ def main() -> None:
 
                     print(f"Timezone parsing error: {error}")
 
-        # Extract land-border neighbors.
+        countries.append(country)
+
+    # Build the lookup after collecting all available country names.
+    country_lookup = build_country_lookup(
+        manifest,
+        countries
+    )
+
+    # Second stage: extract and normalize land-border neighbors.
+    if args.pilot or args.crawl:
+        print("\n--- RESOLVING LAND-BORDER NEIGHBORS ---")
+
+    for country in countries:
+
+        article = country["country_id"]
+
         try:
             country["neighbors"] = parse_neighbors(
                 borders_html,
-                country["name"]
+                country.get("name") or article,
+                country_lookup
             )
 
         except ValueError as error:
@@ -222,10 +299,7 @@ def main() -> None:
                 "error": str(error)
             })
 
-            print(f"Neighbors parsing error: {error}")
-
-        # Store the collected country information.
-        countries.append(country)
+            print(f"Neighbors parsing error: {article}: {error}")
 
         # Display detailed information only in single and pilot modes.
         if not args.crawl:
@@ -243,7 +317,10 @@ def main() -> None:
         ]
 
         if missing_fields:
-            print("Missing fields:", ", ".join(missing_fields))
+            print(
+                f"{article} - Missing fields:",
+                ", ".join(missing_fields)
+            )
         else:
             successful += 1
 
@@ -270,7 +347,6 @@ def main() -> None:
 
     # Validate and export the collected country information.
     try:
-        # Generate the crawl execution report.
         crawl_report = {
             "expected_countries": len(articles),
             "collected_countries": len(countries),
@@ -285,7 +361,6 @@ def main() -> None:
             crawl_report
         )
 
-        # Validate and export the candidate dataset.
         export_results(
             countries,
             articles,

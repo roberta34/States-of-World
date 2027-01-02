@@ -361,6 +361,61 @@ class TestMain(unittest.TestCase):
             (self.data_dir / "countries.json").exists()
         )
 
+    def test_build_country_lookup(self):
+        """Resolve aliases to names extracted from Wikipedia."""
+        manifest = {
+            "Georgia_(country)": {"name": "Georgia"},
+            "Republic_of_Ireland": {"name": "Ireland"},
+            "State_of_Palestine": {"name": "Palestine"},
+            "France": {"name": "France"}
+        }
+
+        countries = [
+            {
+                "country_id": "Georgia_(country)",
+                "name": "Georgia (country)"
+            },
+            {
+                "country_id": "Republic_of_Ireland",
+                "name": "Republic of Ireland"
+            },
+            {
+                "country_id": "State_of_Palestine",
+                "name": "Palestine"
+            }
+        ]
+
+        lookup = main.build_country_lookup(manifest, countries)
+
+        self.assertEqual(lookup["georgia"], "Georgia (country)")
+        self.assertEqual(lookup["ireland"], "Republic of Ireland")
+        self.assertEqual(lookup["state of palestine"], "Palestine")
+        self.assertEqual(lookup["france"], "France")
+
+    def test_ambiguous_country_alias(self):
+        """Ensure ambiguous aliases are not resolved arbitrarily."""
+        manifest = {
+            "Example_A": {"name": "Shared name"},
+            "Example_B": {"name": "Shared name"}
+        }
+
+        countries = [
+            {
+                "country_id": "Example_A",
+                "name": "Example A"
+            },
+            {
+                "country_id": "Example_B",
+                "name": "Example B"
+            }
+        ]
+
+        lookup = main.build_country_lookup(manifest, countries)
+
+        self.assertNotIn("shared name", lookup)
+        self.assertEqual(lookup["example a"], "Example A")
+        self.assertEqual(lookup["example b"], "Example B")
+
 
 if __name__ == "__main__":
     unittest.main()

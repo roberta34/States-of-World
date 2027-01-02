@@ -37,9 +37,20 @@ def extract_row_name(cell: Tag) -> str:
     return cell.get_text(" ", strip=True)
 
 
-def normalize_neighbor(name: str) -> str:
-    """Normalize a neighbor name and its territorial affiliation."""
+def normalize_neighbor(
+    name: str,
+    country_lookup: dict[str, str] | None = None
+) -> str:
+    """Normalize neighbor names using known country identities."""
     name = re.sub(r"\s+", " ", name).strip()
+
+    # Remove annotations describing included enclaves.
+    name = re.sub(
+        r"\s*\(\d+\)\s*,\s*including\b.*$",
+        "",
+        name,
+        flags=re.IGNORECASE
+    )
 
     # Remove the number of distinct borders.
     name = re.sub(r"\s*\(\d+\)\s*$", "", name)
@@ -50,10 +61,43 @@ def normalize_neighbor(name: str) -> str:
 
     name = name.strip()
 
-    return NEIGHBOR_ALIASES.get(name.casefold(), name)
+    if country_lookup is not None:
+
+        # Resolve direct country names.
+        canonical_name = country_lookup.get(name.casefold())
+
+        if canonical_name is not None:
+            return canonical_name
+
+        # Resolve explicitly stated territorial affiliations.
+        affiliation = re.search(r"\(([^()]+)\)$", name)
+
+        if affiliation:
+            parent_name = affiliation.group(1).strip()
+
+            canonical_name = country_lookup.get(
+                parent_name.casefold()
+            )
+
+            if canonical_name is not None:
+                return canonical_name
+
+    # Preserve compatibility with existing aliases.
+    normalized = NEIGHBOR_ALIASES.get(name.casefold(), name)
+
+    if country_lookup is not None:
+        return country_lookup.get(
+            normalized.casefold(), normalized
+        )
+
+    return normalized
 
 
-def parse_neighbors(html: str, country: str) -> list[str] | None:
+def parse_neighbors(
+    html: str,
+    country: str,
+    country_lookup: dict[str, str] | None = None
+) -> list[str] | None:
     """Extract land-border neighbors for a country."""
     soup = BeautifulSoup(html, "html.parser")
 
@@ -122,9 +166,9 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
                 if neighbor:
                     raw_neighbors.add(neighbor)
 
-            # Normalize territorial affiliations and remove duplicates.
+            # Resolve country identities and remove duplicates.
             neighbors = {
-                normalize_neighbor(neighbor)
+                normalize_neighbor(neighbor, country_lookup)
                 for neighbor in raw_neighbors
             }
 
