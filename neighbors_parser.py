@@ -8,12 +8,18 @@ from bs4 import BeautifulSoup, Tag
 COUNTRY_ROW_ALIASES = {
     "denmark": "Denmark, Kingdom of",
     "netherlands": "Netherlands, Kingdom of",
+    "the bahamas": "Bahamas",
+    "bahamas, the": "Bahamas",
+    "georgia (country)": "Georgia",
+    "republic of ireland": "Ireland",
 }
 
 NEIGHBOR_ALIASES = {
     "greenland (denmark)": "Denmark",
     "sint maarten (netherlands)": "Netherlands",
     "saint martin (france)": "France",
+    "gaza strip (state of palestine)": "Palestine",
+    "west bank (state of palestine)": "Palestine",
 }
 
 
@@ -50,6 +56,9 @@ def normalize_neighbor(name: str) -> str:
 def parse_neighbors(html: str, country: str) -> list[str] | None:
     """Extract land-border neighbors for a country."""
     soup = BeautifulSoup(html, "html.parser")
+
+    # Normalize country names originating from article identifiers.
+    country = country.replace("_", " ").strip()
 
     target_name = COUNTRY_ROW_ALIASES.get(
         country.casefold(), country
@@ -113,17 +122,23 @@ def parse_neighbors(html: str, country: str) -> list[str] | None:
                 if neighbor:
                     raw_neighbors.add(neighbor)
 
-            if len(raw_neighbors) != expected_count:
-                raise ValueError(
-                    f"Unexpected neighbor count for {country}: "
-                    f"expected {expected_count}, "
-                    f"found {len(raw_neighbors)}"
-                )
-
+            # Normalize territorial affiliations and remove duplicates.
             neighbors = {
                 normalize_neighbor(neighbor)
                 for neighbor in raw_neighbors
             }
+
+            # Validate the source count before or after normalization.
+            if expected_count not in (
+                len(raw_neighbors),
+                len(neighbors)
+            ):
+                raise ValueError(
+                    f"Unexpected neighbor count for {country}: "
+                    f"expected {expected_count}, "
+                    f"found {len(raw_neighbors)} raw and "
+                    f"{len(neighbors)} normalized"
+                )
 
             return sorted(neighbors)
 

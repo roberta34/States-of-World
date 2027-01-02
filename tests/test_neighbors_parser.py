@@ -80,6 +80,88 @@ class TestNeighborsParser(unittest.TestCase):
             ["Denmark", "United States"]
         )
 
+class TestNeighborRegression(unittest.TestCase):
+    """Test land-border parsing regression cases."""
+
+    @staticmethod
+    def make_html(name, count, neighbors):
+        """Create a minimal land-border table fixture."""
+        return f"""
+        <table class="wikitable">
+            <tr>
+                <th>Country</th>
+                <th>Column 2</th>
+                <th>Column 3</th>
+                <th>Column 4</th>
+                <th>Number of neighbors</th>
+                <th>Land border neighbours</th>
+            </tr>
+            <tr>
+                <td><b><a>{name}</a></b></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>{count}</td>
+                <td>{neighbors}</td>
+            </tr>
+        </table>
+        """
+
+    def test_bahamas_alias(self):
+        """Resolve the Bahamas and return an empty neighbor list."""
+        html = self.make_html("Bahamas", 0, "")
+
+        self.assertEqual(
+            parse_neighbors(html, "The_Bahamas"),
+            []
+        )
+
+    def test_georgia_alias(self):
+        """Resolve Georgia's article identifier."""
+        html = self.make_html(
+            "Georgia",
+            4,
+            "Armenia: 219 km<br>"
+            "Azerbaijan: 428 km<br>"
+            "Russia: 894 km<br>"
+            "Turkey: 273 km"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Georgia_(country)"),
+            ["Armenia", "Azerbaijan", "Russia", "Turkey"]
+        )
+
+    def test_ireland_alias(self):
+        """Resolve Ireland's alternative article name."""
+        html = self.make_html(
+            "Ireland",
+            1,
+            "United Kingdom: 499 km"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Republic_of_Ireland"),
+            ["United Kingdom"]
+        )
+
+    def test_israel_territorial_normalization(self):
+        """Normalize Palestinian territories without duplicates."""
+        html = self.make_html(
+            "Israel",
+            5,
+            "Egypt: 266 km<br>"
+            "Gaza Strip ( State of Palestine ): 51 km<br>"
+            "Jordan: 238 km<br>"
+            "Lebanon: 79 km<br>"
+            "Syria: 76 km<br>"
+            "West Bank ( state of Palestine ): 307 km"
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Israel"),
+            ["Egypt", "Jordan", "Lebanon", "Palestine", "Syria"]
+        )
 
 if __name__ == "__main__":
     unittest.main()

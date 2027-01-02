@@ -8,3 +8,7 @@ __pycache__/
 .cache/
 /data/pilot
 /data/single
+# Intermediate full crawl outputs
+/data/countries_candidate.json
+/data/crawl_report.json
+/data/quality_report.json
