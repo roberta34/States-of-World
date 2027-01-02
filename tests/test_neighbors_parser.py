@@ -236,5 +236,45 @@ class TestNeighborRegression(unittest.TestCase):
             ["Country A", "Country B"]
         )
 
+    def test_multiple_compatible_rows(self):
+        """Select the most comprehensive compatible neighbor row."""
+        html = (
+                self.make_html(
+                    "Example",
+                    1,
+                    "Country A: 100 km"
+                )
+                + self.make_html(
+            "Example",
+            3,
+            "Country A: 100 km<br>"
+            "Country B: 200 km<br>"
+            "Country C: 300 km"
+        )
+        )
+
+        self.assertEqual(
+            parse_neighbors(html, "Example"),
+            ["Country A", "Country B", "Country C"]
+        )
+
+    def test_conflicting_neighbor_rows(self):
+        """Reject multiple incompatible neighbor rows."""
+        html = (
+                self.make_html(
+                    "Example",
+                    1,
+                    "Country A: 100 km"
+                )
+                + self.make_html(
+            "Example",
+            1,
+            "Country B: 200 km"
+        )
+        )
+
+        with self.assertRaises(ValueError):
+            parse_neighbors(html, "Example")
+
 if __name__ == "__main__":
     unittest.main()

@@ -98,7 +98,7 @@ def parse_neighbors(
     country: str,
     country_lookup: dict[str, str] | None = None
 ) -> list[str] | None:
-    """Extract land-border neighbors for a country."""
+    """Extract and reconcile land-border neighbors for a country."""
     soup = BeautifulSoup(html, "html.parser")
 
     # Normalize country names originating from article identifiers.
@@ -107,6 +107,9 @@ def parse_neighbors(
     target_name = COUNTRY_ROW_ALIASES.get(
         country.casefold(), country
     )
+
+    # Collect all rows matching the requested country.
+    matching_rows: list[set[str]] = []
 
     for table in soup.find_all("table", class_="wikitable"):
         headers = table.find_all("th")
@@ -140,10 +143,12 @@ def parse_neighbors(
             )
 
             if expected_count == 0:
-                return []
+                matching_rows.append(set())
+                continue
 
             neighbors_cell = cells[-1]
 
+            # Preserve line break separators.
             for separator in neighbors_cell.find_all("br"):
                 separator.replace_with("|||")
 
@@ -186,6 +191,22 @@ def parse_neighbors(
                     f"{len(neighbors)} normalized"
                 )
 
-            return sorted(neighbors)
+            matching_rows.append(neighbors)
 
-    return None
+    # No matching country row was found.
+    if not matching_rows:
+        return None
+
+    # Select the most comprehensive matching row.
+    largest = max(matching_rows, key=len)
+
+    # Reject conflicting rows instead of merging them arbitrarily.
+    if not all(
+        neighbors.issubset(largest)
+        for neighbors in matching_rows
+    ):
+        raise ValueError(
+            f"Conflicting neighbor rows for {country}"
+        )
+
+    return sorted(largest)
